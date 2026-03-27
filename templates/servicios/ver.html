@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-tools"></i> Detalles del Servicio</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>Información General</h5>
+                        <hr>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Vehículo:</strong></div>
+                            <div class="col-md-8">
+                                {{ servicio.vehiculo.placa_nueva or servicio.vehiculo.placa_anterior }} - {{ servicio.vehiculo.vehiculo }}
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Fecha:</strong></div>
+                            <div class="col-md-8">{{ servicio.fecha.strftime('%d/%m/%Y') }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Tipo de Servicio:</strong></div>
+                            <div class="col-md-8">
+                                <span class="badge 
+                                    {% if 'Preventivo' in servicio.tipo_servicio %}bg-success
+                                    {% elif 'Correctivo' in servicio.tipo_servicio %}bg-danger
+                                    {% elif 'Lavado' in servicio.tipo_servicio %}bg-info
+                                    {% else %}bg-warning{% endif %}">
+                                    {{ servicio.tipo_servicio }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Costo:</strong></div>
+                            <div class="col-md-8">
+                                <span class="badge bg-primary">${{ "%.2f"|format(servicio.cantidad_dispersada or 0) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5>Información Adicional</h5>
+                        <hr>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Usuario Creación:</strong></div>
+                            <div class="col-md-8">
+                                {% if servicio.usuario_creacion %}
+                                {{ servicio.usuario_creacion.nombre_completo }}
+                                {% else %}
+                                Sistema
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Estado:</strong></div>
+                            <div class="col-md-8">
+                                <span class="badge bg-success">Completado</span>
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Registro:</strong></div>
+                            <div class="col-md-8">
+                                <small class="text-muted">ID: {{ servicio.id }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if servicio.url_documento_soporte %}
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <h5>Documento Soporte</h5>
+                        <hr>
+                        <a href="{{ servicio.url_documento_soporte }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-external-link-alt"></i> Ver Documento
+                        </a>
+                        <small class="text-muted d-block mt-1">{{ servicio.url_documento_soporte }}</small>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if servicio.observaciones %}
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5>Observaciones</h5>
+                        <hr>
+                        <div class="card">
+                            <div class="card-body">
+                                {{ servicio.observaciones|replace('\n', '<br>')|safe }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Estadísticas del Vehículo -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0"><i class="fas fa-chart-bar"></i> Servicios del Vehículo</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <h4>{{ servicio.vehiculo.servicios_registros.count() }}</h4>
+                        <small class="text-muted">Total Servicios</small>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <h4>${{ "%.0f"|format(servicio.vehiculo.servicios_registros.with_entities(db.func.sum(Servicio.cantidad_dispersada)).scalar() or 0) }}</h4>
+                        <small class="text-muted">Inversión Total</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Acciones -->
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0"><i class="fas fa-cogs"></i> Acciones</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('servicios.listar_servicios') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i> Volver a Lista
+                    </a>
+                    
+                    {% if tiene_permiso('servicios.actualizar') %}
+                    <a href="{{ url_for('servicios.editar_servicio', id=servicio.id) }}" class="btn btn-warning btn-sm">
+                        <i class="fas fa-edit"></i> Editar Servicio
+                    </a>
+                    {% endif %}
+                    
+                    {% if tiene_permiso('servicios.eliminar') %}
+                    <form method="POST" action="{{ url_for('servicios.eliminar_servicio', id=servicio.id) }}" 
+                          class="d-inline" onsubmit="return confirm('¿Estás seguro de eliminar este servicio?');">
+                        <button type="submit" class="btn btn-danger btn-sm w-100">
+                            <i class="fas fa-trash"></i> Eliminar Servicio
+                        </button>
+                    </form>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('servicios.crear_servicio') }}?vehiculo_id={{ servicio.vehiculo.id }}" class="btn btn-success btn-sm">
+                        <i class="fas fa-plus"></i> Nuevo para este Vehículo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Reporte de Estado de Tarjetas{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-credit-card"></i> Estado Financiero de Tarjetas</h2>
+        <a href="{{ url_for('reportes.dashboard_reportes') }}" class="btn btn-outline-secondary">Volver a Reportes</a>
+    </div>
+
+    <!-- 1. Métricas Principales -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3">
+            <div class="card text-white bg-success shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Saldo Total Global</h5>
+                    <h2 class="display-4">${{ "%.2f"|format(estadisticas.total_saldo_global) }}</h2>
+                    <p class="mb-0">Dinero disponible en todas las tarjetas activas.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card text-white bg-info shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Total Tarjetas Registradas</h5>
+                    <h2 class="display-4">{{ estadisticas.total_tarjetas }}</h2>
+                    <p class="mb-0">Inventario total de tarjetas.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Distribución de Estados -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light fw-bold">
+                    Distribución por Estado
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        {% for estado, cantidad in estadisticas.estados.items() %}
+                        <div class="col-md-3 mb-2">
+                            <div class="p-3 border rounded">
+                                <h5 class="mb-1 text-muted text-uppercase" style="font-size: 0.8rem;">{{ estado }}</h5>
+                                <h3 class="fw-bold {{ 'text-success' if estado == 'Activa' else 'text-secondary' }}">{{ cantidad }}</h3>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Alertas de Saldo Bajo (Crítico) -->
+    {% if estadisticas.alertas_count > 0 %}
+    <div class="alert alert-danger border-danger shadow-sm" role="alert">
+        <h4 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> Atención Requerida</h4>
+        <p class="mb-0">Se detectaron <strong>{{ estadisticas.alertas_count }}</strong> tarjeta(s) con saldo inferior a ${{ "%.2f"|format(umbral_alerta) }}. Se recomienda recargarlas.</p>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-danger text-white">
+            Tarjetas con Saldo Bajo (< ${{ "%.2f"|format(umbral_alerta) }})
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-striped mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Número</th>
+                        <th>Titular</th>
+                        <th class="text-end">Saldo Actual</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tarjeta in tarjetas_alerta %}
+                    <tr>
+                        <td class="fw-bold">{{ tarjeta.numero_tarjeta }}</td>
+                        <td>{{ tarjeta.titular or '-' }}</td>
+                        <td class="text-end text-danger fw-bold">${{ "%.2f"|format(tarjeta.saldo_actual) }}</td>
+                        <td><span class="badge bg-success">{{ tarjeta.estado }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-success shadow-sm" role="alert">
+        <h4 class="alert-heading"><i class="fas fa-check-circle"></i> Todo en orden</h4>
+        <p class="mb-0">No se detectaron tarjetas con saldo crítico inferior a ${{ "%.2f"|format(umbral_alerta) }}.</p>
+    </div>
+    {% endif %}
+
+    <!-- 4. Tabla Completa de Tarjetas -->
+    <div class="card shadow-sm">
+        <div class="card-header">
+            Listado Completo
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Número</th>
+                        <th>Titular</th>
+                        <th>Estado</th>
+                        <th class="text-end">Saldo Actual</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tarjeta in todas_las_tarjetas %}
+                    <tr>
+                        <td>{{ tarjeta.id }}</td>
+                        <td>{{ tarjeta.numero_tarjeta }}</td>
+                        <td>{{ tarjeta.titular or '-' }}</td>
+                        <td>
+                            {% if tarjeta.estado == 'Activa' %}
+                                <span class="badge bg-success">{{ tarjeta.estado }}</span>
+                            {% elif tarjeta.estado == 'Inactiva' %}
+                                <span class="badge bg-secondary">{{ tarjeta.estado }}</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">{{ tarjeta.estado }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end fw-bold">
+                            ${{ "%.2f"|format(tarjeta.saldo_actual) }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

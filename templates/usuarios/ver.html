@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-user"></i> Detalles del Usuario</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-12 text-center">
+                        <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 80px; height: 80px;">
+                            <i class="fas fa-user fa-2x text-white"></i>
+                        </div>
+                        <h3>{{ usuario.nombre_completo }}</h3>
+                        <p class="text-muted">@{{ usuario.username }}</p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Información Personal</h5>
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Usuario:</th>
+                                <td>{{ usuario.username }}</td>
+                            </tr>
+                            <tr>
+                                <th>Email:</th>
+                                <td>{{ usuario.email }}</td>
+                            </tr>
+                            <tr>
+                                <th>Nombre Completo:</th>
+                                <td>{{ usuario.nombre_completo }}</td>
+                            </tr>
+                            <tr>
+                                <th>Estado:</th>
+                                <td>
+                                    {% if usuario.activo %}
+                                    <span class="badge bg-success">Activo</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Inactivo</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h5>Información de Sistema</h5>
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Roles:</th>
+                                <td>
+                                    {% for rol in usuario.roles %}
+                                    <span class="badge bg-secondary me-1">{{ rol.nombre_rol }}</span>
+                                    {% endfor %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Fecha de Creación:</th>
+                                <td>{{ usuario.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</td>
+                            </tr>
+                            <tr>
+                                <th>Último Acceso:</th>
+                                <td>
+                                    {% if usuario.ultimo_acceso %}
+                                    {{ usuario.ultimo_acceso.strftime('%d/%m/%Y %H:%M') }}
+                                    {% else %}
+                                    <span class="text-muted">Nunca</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('usuarios.listar_usuarios') }}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left"></i> Volver
+                            </a>
+                            <a href="{{ url_for('usuarios.editar_usuario', id=usuario.id) }}" class="btn btn-warning me-md-2">
+                                <i class="fas fa-edit"></i> Editar
+                            </a>
+                            <a href="{{ url_for('usuarios.cambiar_password', id=usuario.id) }}" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-key"></i> Cambiar Contraseña
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Transferir Saldo{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-lg border-primary">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><i class="fas fa-exchange-alt"></i> Transferencia de Fondos</h4>
+                    <small>Operación Segura</small>
+                </div>
+                <div class="card-body">
+                    
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="POST">
+                        <div class="row">
+                            <!-- Tarjeta Origen -->
+                            <div class="col-md-6 mb-3">
+                                <label for="origen_id" class="form-label fw-bold text-danger">Tarjeta Origen (Quita dinero)</label>
+                                <select class="form-select" id="origen_id" name="origen_id" required>
+                                    <option value="" selected>-- Seleccionar Origen --</option>
+                                    {% for t in tarjetas %}
+                                    <option value="{{ t.id }}" data-saldo="{{ t.saldo_actual }}">
+                                        {{ t.numero_tarjeta }} - ${{ "%.2f"|format(t.saldo_actual) }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Tarjeta Destino -->
+                            <div class="col-md-6 mb-3">
+                                <label for="destino_id" class="form-label fw-bold text-success">Tarjeta Destino (Recibe dinero)</label>
+                                <select class="form-select" id="destino_id" name="destino_id" required>
+                                    <option value="" selected>-- Seleccionar Destino --</option>
+                                    {% for t in tarjetas %}
+                                    <option value="{{ t.id }}">
+                                        {{ t.numero_tarjeta }} - ${{ "%.2f"|format(t.saldo_actual) }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="monto" class="form-label fs-5">Monto a Transferir ($)</label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text">$</span>
+                                <input type="number" step="0.01" class="form-control" id="monto" name="monto" placeholder="0.00" required min="0.01">
+                            </div>
+                            <div class="form-text text-muted">Asegúrese de que la tarjeta de origen tenga saldo suficiente.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="motivo" class="form-label">Motivo / Nota de Transferencia</label>
+                            <textarea class="form-control" id="motivo" name="motivo" rows="3" placeholder="Ej: Reabastecimiento para unidad X"></textarea>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('tarjetas.listar_tarjetas') }}" class="btn btn-secondary me-md-2">Cancelar</a>
+                            <button type="submit" class="btn btn-primary btn-lg">Ejecutar Transferencia</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

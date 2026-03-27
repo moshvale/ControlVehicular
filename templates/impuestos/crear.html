@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-plus"></i> Nuevo Impuesto</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('impuestos.crear_impuesto') }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="vehiculo_id" class="form-label">Vehículo *</label>
+                            <select class="form-select" id="vehiculo_id" name="vehiculo_id" required>
+                                <option value="">Seleccionar vehículo...</option>
+                                {% for vehiculo in vehiculos %}
+                                <option value="{{ vehiculo.id }}" {% if request.args.get('vehiculo_id')|int == vehiculo.id %}selected{% endif %}>
+                                    {{ vehiculo.placa_nueva or vehiculo.placa_anterior }} - {{ vehiculo.vehiculo }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="fecha" class="form-label">Fecha de Vencimiento *</label>
+                            <input type="date" class="form-control" id="fecha" name="fecha" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="tipo_impuesto" class="form-label">Tipo de Impuesto *</label>
+                        <select class="form-select" id="tipo_impuesto" name="tipo_impuesto" required>
+                            <option value="">Seleccionar tipo...</option>
+                            <option value="Tenencia">Tenencia</option>
+                            <option value="Refrendo">Refrendo</option>
+                            <option value="Verificación">Verificación</option>
+                            <option value="Seguro">Seguro</option>
+                            <option value="Multas">Multas</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="url_documento_soporte" class="form-label">URL Documento Soporte</label>
+                        <input type="url" class="form-control" id="url_documento_soporte" name="url_documento_soporte"
+                               placeholder="https://drive.google.com/... o https://empresa.com/documentos/..."
+                               pattern="https?://.+" title="Ingrese una URL válida comenzando con http:// o https://">
+                        <div class="form-text text-muted">
+                            Opcional - URL del documento digital (comprobante de pago, factura, etc.)
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="cantidad_dispersada" class="form-label">Monto del Impuesto *</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" step="0.01" class="form-control" id="cantidad_dispersada" name="cantidad_dispersada"
+                                   placeholder="0.00" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="observaciones" class="form-label">Observaciones</label>
+                        <textarea class="form-control" id="observaciones" name="observaciones" rows="3"
+                                  placeholder="Observaciones adicionales, número de póliza, referencia..."></textarea>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle"></i> Sistema de Alertas</h6>
+                        <p class="mb-0">
+                            El sistema generará alertas automáticas para impuestos <strong>próximos a vencer</strong> (7 días) 
+                            y mostrará como <strong>vencidos</strong> aquellos que hayan pasado su fecha de vencimiento.
+                        </p>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('impuestos.listar_impuestos') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Guardar Impuesto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fechaInput = document.getElementById('fecha');
+    
+    // Establecer fecha mínima como hoy
+    const today = new Date().toISOString().split('T')[0];
+    fechaInput.min = today;
+    
+    // Opcional: establecer fecha por defecto en 30 días
+    const defaultDate = new Date();
+    defaultDate.setDate(defaultDate.getDate() + 30);
+    fechaInput.value = defaultDate.toISOString().split('T')[0];
+});
+</script>
+{% endblock %}

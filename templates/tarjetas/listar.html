@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestión de Tarjetas{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-wallet"></i> Gestión de Tarjetas</h2>
+        <div>
+            <a href="{{ url_for('tarjetas.crear_tarjeta') }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Nueva Tarjeta
+            </a>
+            <a href="{{ url_for('tarjetas.transferir_saldo') }}" class="btn btn-primary">
+                <i class="fas fa-exchange-alt"></i> Transferir Saldo
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Número Tarjeta</th>
+                            <th>Titular / Asignado</th>
+                            <th class="text-end">Saldo Actual</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tarjeta in tarjetas %}
+                        <tr>
+                            <td>{{ tarjeta.id }}</td>
+                            <td><strong>{{ tarjeta.numero_tarjeta }}</strong></td>
+                            <td>{{ tarjeta.titular or '-' }}</td>
+                            
+                            <!-- Resaltamos el saldo -->
+                            <td class="text-end fw-bold fs-5 
+                                {{ 'text-success' if tarjeta.saldo_actual > 100 else 'text-warning' }}">
+                                ${{ "%.2f"|format(tarjeta.saldo_actual) }}
+                            </td>
+                            
+                            <td>
+                                {% if tarjeta.estado == 'Activa' %}
+                                    <span class="badge bg-success">Activa</span>
+                                {% elif tarjeta.estado == 'Inactiva' %}
+                                    <span class="badge bg-secondary">Inactiva</span>
+                                {% elif tarjeta.estado == 'Robada' %}
+                                    <span class="badge bg-danger">Robada</span>
+                                {% elif tarjeta.estado == 'Por Conciliar' %}
+                                    <span class="badge bg-info">Por Conciliar</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark">{{ tarjeta.estado }}</span>
+                                {% endif %}
+                            </td>
+                            
+                            <td class="text-center">
+                                <a href="{{ url_for('tarjetas.editar_tarjeta', id=tarjeta.id) }}" class="btn btn-sm btn-outline-primary" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                
+                                <form action="{{ url_for('tarjetas.eliminar_tarjeta', id=tarjeta.id) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Estás seguro de eliminar esta tarjeta? Esto solo es posible si el saldo es 0.');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4">No hay tarjetas registradas.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

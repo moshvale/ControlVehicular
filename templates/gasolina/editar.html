@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h4 class="mb-0"><i class="fas fa-edit"></i> Editar Registro de Gasolina</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('gasolina.editar_registro', id=registro.id) }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="vehiculo_id" class="form-label">Vehículo *</label>
+                            <select class="form-select" id="vehiculo_id" name="vehiculo_id" required>
+                                <option value="">Seleccionar vehículo...</option>
+                                {% for vehiculo in vehiculos %}
+                                <option value="{{ vehiculo.id }}" {% if registro.vehiculo_id == vehiculo.id %}selected{% endif %}>
+                                    {{ vehiculo.placa_nueva or vehiculo.placa_anterior }} - {{ vehiculo.vehiculo }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <!-- TEMPLATES/GASOLINA/EDITAR.HTML -->
+
+                        <div class="mb-3">
+                            <label for="tarjeta_id" class="form-label">Tarjeta de Gasolina</label>
+                            
+                            <!-- 
+                                NOTA: El select está 'disabled' porque no permitimos cambiar de tarjeta en ediciones
+                                para mantener la integridad del saldo. Si se desea cambiar tarjeta, se debe borrar 
+                                y crear un nuevo registro.
+                            -->
+                            <select class="form-select" id="tarjeta_id" name="tarjeta_id" disabled>
+                                <!-- Solo mostramos la tarjeta del registro actual -->
+                                {% if registro.tarjeta %}
+                                <option value="{{ registro.tarjeta.id }}" selected>
+                                    {{ registro.tarjeta.numero_tarjeta }} - Saldo: ${{ "%.2f"|format(registro.tarjeta.saldo_actual) }}
+                                </option>
+                                {% else %}
+                                <option value="" selected>Información de tarjeta no disponible</option>
+                                {% endif %}
+                            </select>
+                            
+                            <div class="form-text mt-2">
+                                Saldo Actual: <strong>${{ "%.2f"|format(registro.tarjeta.saldo_actual) if registro.tarjeta else '0.00' }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="fecha" class="form-label">Fecha *</label>
+                            <input type="date" class="form-control" id="fecha" name="fecha" 
+                                   value="{{ registro.fecha.strftime('%Y-%m-%d') }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cantidad_dispersada" class="form-label fw-bold">Importe Descontado (Pesos)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" step="0.01" class="form-control" id="cantidad_dispersada" name="cantidad_dispersada" value="{{ "%.2f"|format(registro.cantidad_dispersada) }}" required>
+                            </div>
+                            <div class="form-text text-muted">Al modificar este monto, se ajustará automáticamente el saldo de la tarjeta.</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="ticket_cliente" class="form-label">Ticket de Cliente</label>
+                        <input type="text" class="form-control" id="ticket_cliente" name="ticket_cliente"
+                               value="{{ registro.ticket_cliente or '' }}" placeholder="Número de ticket/comprobante">
+                        <div class="form-text text-muted">
+                            Opcional - Número proporcionado por la gasolinera
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="url_documento_soporte" class="form-label">URL Documento Soporte</label>
+                        <input type="url" class="form-control" id="url_documento_soporte" name="url_documento_soporte"
+                               value="{{ registro.url_documento_soporte or '' }}"
+                               placeholder="https://drive.google.com/... o https://empresa.com/documentos/..."
+                               pattern="https?://.+" title="Ingrese una URL válida comenzando con http:// o https://">
+                        <div class="form-text text-muted">
+                            Opcional - URL del documento digital (ticket escaneado, factura, etc.)
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="destino" class="form-label">Destino</label>
+                        <input type="text" class="form-control" id="destino" name="destino"
+                               value="{{ registro.destino or '' }}" placeholder="Ej: Viaje a cliente, Traslado interno, etc.">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="kilometraje_inicial" class="form-label">Kilometraje Inicial</label>
+                            <input type="number" class="form-control" id="kilometraje_inicial" name="kilometraje_inicial"
+                                   value="{{ registro.kilometraje_inicial or '' }}" placeholder="Ej: 15000">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="kilometraje_final" class="form-label">Kilometraje Final</label>
+                            <input type="number" class="form-control" id="kilometraje_final" name="kilometraje_final"
+                                   value="{{ registro.kilometraje_final or '' }}" placeholder="Ej: 15200">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nivel_gasolina_inicial" class="form-label">Nivel Gasolina Inicial</label>
+                            <select class="form-select" id="nivel_gasolina_inicial" name="nivel_gasolina_inicial">
+                                <option value="">Seleccionar...</option>
+                                <option value="Vacío" {% if registro.nivel_gasolina_inicial == 'Vacío' %}selected{% endif %}>Vacío</option>
+                                <option value="1/4" {% if registro.nivel_gasolina_inicial == '1/4' %}selected{% endif %}>1/4</option>
+                                <option value="1/2" {% if registro.nivel_gasolina_inicial == '1/2' %}selected{% endif %}>1/2</option>
+                                <option value="3/4" {% if registro.nivel_gasolina_inicial == '3/4' %}selected{% endif %}>3/4</option>
+                                <option value="Lleno" {% if registro.nivel_gasolina_inicial == 'Lleno' %}selected{% endif %}>Lleno</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="nivel_gasolina_final" class="form-label">Nivel Gasolina Final</label>
+                            <select class="form-select" id="nivel_gasolina_final" name="nivel_gasolina_final">
+                                <option value="">Seleccionar...</option>
+                                <option value="Vacío" {% if registro.nivel_gasolina_final == 'Vacío' %}selected{% endif %}>Vacío</option>
+                                <option value="1/4" {% if registro.nivel_gasolina_final == '1/4' %}selected{% endif %}>1/4</option>
+                                <option value="1/2" {% if registro.nivel_gasolina_final == '1/2' %}selected{% endif %}>1/2</option>
+                                <option value="3/4" {% if registro.nivel_gasolina_final == '3/4' %}selected{% endif %}>3/4</option>
+                                <option value="Lleno" {% if registro.nivel_gasolina_final == 'Lleno' %}selected{% endif %}>Lleno</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="observaciones" class="form-label">Observaciones</label>
+                        <textarea class="form-control" id="observaciones" name="observaciones" rows="3"
+                                  placeholder="Observaciones adicionales...">{{ registro.observaciones or '' }}</textarea>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('gasolina.listar_registros') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save"></i> Actualizar Registro
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

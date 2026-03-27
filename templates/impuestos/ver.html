@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-file-invoice-dollar"></i> Detalles del Impuesto</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>Información General</h5>
+                        <hr>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Vehículo:</strong></div>
+                            <div class="col-md-8">
+                                {{ impuesto.vehiculo.placa_nueva or impuesto.vehiculo.placa_anterior }} - {{ impuesto.vehiculo.vehiculo }}
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Fecha Vencimiento:</strong></div>
+                            <div class="col-md-8">{{ impuesto.fecha.strftime('%d/%m/%Y') }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Tipo de Impuesto:</strong></div>
+                            <div class="col-md-8">
+                                <span class="badge 
+                                    {% if impuesto.tipo_impuesto == 'Tenencia' %}bg-primary
+                                    {% elif impuesto.tipo_impuesto == 'Refrendo' %}bg-success
+                                    {% elif impuesto.tipo_impuesto == 'Verificación' %}bg-warning
+                                    {% elif impuesto.tipo_impuesto == 'Seguro' %}bg-info
+                                    {% elif impuesto.tipo_impuesto == 'Multas' %}bg-danger
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ impuesto.tipo_impuesto }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Monto:</strong></div>
+                            <div class="col-md-8">
+                                <span class="badge bg-primary">${{ "%.2f"|format(impuesto.cantidad_dispersada or 0) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5>Estado y Alertas</h5>
+                        <hr>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Estado:</strong></div>
+                            <div class="col-md-8">
+                                {% if estado == 'vencido' %}
+                                <span class="badge bg-danger">VENCIDO</span>
+                                {% elif estado == 'proximo_vencer' %}
+                                <span class="badge bg-warning">PRÓXIMO A VENCER</span>
+                                {% else %}
+                                <span class="badge bg-success">VIGENTE</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Días Restantes:</strong></div>
+                            <div class="col-md-8">
+                                {% if dias_restantes < 0 %}
+                                <span class="text-danger">Vencido hace {{ -dias_restantes }} días</span>
+                                {% else %}
+                                <span class="text-success">{{ dias_restantes }} días</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Usuario Creación:</strong></div>
+                            <div class="col-md-8">
+                                {% if impuesto.usuario_creacion %}
+                                {{ impuesto.usuario_creacion.nombre_completo }}
+                                {% else %}
+                                Sistema
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Registro:</strong></div>
+                            <div class="col-md-8">
+                                <small class="text-muted">ID: {{ impuesto.id }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if impuesto.url_documento_soporte %}
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <h5>Documento Soporte</h5>
+                        <hr>
+                        <a href="{{ impuesto.url_documento_soporte }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-external-link-alt"></i> Ver Documento
+                        </a>
+                        <small class="text-muted d-block mt-1">{{ impuesto.url_documento_soporte }}</small>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if impuesto.observaciones %}
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5>Observaciones</h5>
+                        <hr>
+                        <div class="card">
+                            <div class="card-body">
+                                {{ impuesto.observaciones|replace('\n', '<br>')|safe }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Alertas de Estado -->
+        <div class="card mb-4">
+            <div class="card-header 
+                {% if estado == 'vencido' %}bg-danger
+                {% elif estado == 'proximo_vencer' %}bg-warning
+                {% else %}bg-success{% endif %} text-white">
+                <h6 class="mb-0"><i class="fas fa-bell"></i> Estado del Impuesto</h6>
+            </div>
+            <div class="card-body">
+                {% if estado == 'vencido' %}
+                <div class="alert alert-danger mb-0">
+                    <h6 class="alert-heading"><i class="fas fa-exclamation-circle"></i> ¡ATENCIÓN!</h6>
+                    <p class="mb-0">
+                        Este impuesto está <strong>VENCIDO</strong>.
+                        <br>
+                        <small>Se venció hace {{ -dias_restantes }} días.</small>
+                    </p>
+                </div>
+                {% elif estado == 'proximo_vencer' %}
+                <div class="alert alert-warning mb-0">
+                    <h6 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> Alerta</h6>
+                    <p class="mb-0">
+                        Este impuesto está <strong>PRÓXIMO A VENCER</strong>.
+                        <br>
+                        <small>Vence en {{ dias_restantes }} días.</small>
+                    </p>
+                </div>
+                {% else %}
+                <div class="alert alert-success mb-0">
+                    <h6 class="alert-heading"><i class="fas fa-check-circle"></i> En Orden</h6>
+                    <p class="mb-0">
+                        Este impuesto está <strong>VIGENTE</strong>.
+                        <br>
+                        <small>Vence en {{ dias_restantes }} días.</small>
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Acciones -->
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0"><i class="fas fa-cogs"></i> Acciones</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('impuestos.listar_impuestos') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i> Volver a Lista
+                    </a>
+                    
+                    {% if tiene_permiso('impuestos.actualizar') %}
+                    <a href="{{ url_for('impuestos.editar_impuesto', id=impuesto.id) }}" class="btn btn-warning btn-sm">
+                        <i class="fas fa-edit"></i> Editar Impuesto
+                    </a>
+                    {% endif %}
+                    
+                    {% if tiene_permiso('impuestos.eliminar') %}
+                    <form method="POST" action="{{ url_for('impuestos.eliminar_impuesto', id=impuesto.id) }}" 
+                          class="d-inline" onsubmit="return confirm('¿Estás seguro de eliminar este impuesto?');">
+                        <button type="submit" class="btn btn-danger btn-sm w-100">
+                            <i class="fas fa-trash"></i> Eliminar Impuesto
+                        </button>
+                    </form>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('impuestos.crear_impuesto') }}?vehiculo_id={{ impuesto.vehiculo.id }}" class="btn btn-success btn-sm">
+                        <i class="fas fa-plus"></i> Nuevo para este Vehículo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

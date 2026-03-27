@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h4 class="mb-0"><i class="fas fa-edit"></i> Editar Servicio</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('servicios.editar_servicio', id=servicio.id) }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="vehiculo_id" class="form-label">Vehículo *</label>
+                            <select class="form-select" id="vehiculo_id" name="vehiculo_id" required>
+                                <option value="">Seleccionar vehículo...</option>
+                                {% for vehiculo in vehiculos %}
+                                <option value="{{ vehiculo.id }}" {% if servicio.vehiculo_id == vehiculo.id %}selected{% endif %}>
+                                    {{ vehiculo.placa_nueva or vehiculo.placa_anterior }} - {{ vehiculo.vehiculo }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="fecha" class="form-label">Fecha *</label>
+                            <input type="date" class="form-control" id="fecha" name="fecha" 
+                                   value="{{ servicio.fecha.strftime('%Y-%m-%d') }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="tipo_servicio" class="form-label">Tipo de Servicio *</label>
+                        <input type="text" class="form-control" id="tipo_servicio" name="tipo_servicio"
+                               value="{{ servicio.tipo_servicio }}" placeholder="Ej: Cambio de aceite, Lavado general..." required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="url_documento_soporte" class="form-label">URL Documento Soporte</label>
+                        <input type="url" class="form-control" id="url_documento_soporte" name="url_documento_soporte"
+                               value="{{ servicio.url_documento_soporte or '' }}"
+                               placeholder="https://drive.google.com/... o https://empresa.com/documentos/..."
+                               pattern="https?://.+" title="Ingrese una URL válida comenzando con http:// o https://">
+                        <div class="form-text text-muted">
+                            Opcional - URL del documento digital (factura, reporte de servicio, etc.)
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="cantidad_dispersada" class="form-label">Costo del Servicio *</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" step="0.01" class="form-control" id="cantidad_dispersada" name="cantidad_dispersada"
+                                   value="{{ servicio.cantidad_dispersada or '' }}" placeholder="0.00" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="observaciones" class="form-label">Observaciones</label>
+                        <textarea class="form-control" id="observaciones" name="observaciones" rows="4"
+                                  placeholder="Detalles del servicio, repuestos utilizados, recomendaciones...">{{ servicio.observaciones or '' }}</textarea>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('servicios.listar_servicios') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save"></i> Actualizar Servicio
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

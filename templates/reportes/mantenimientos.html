@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-tools"></i> Reporte de Mantenimientos y Servicios</h1>
+    {% if puede_exportar_reportes() %}
+    <a href="{{ url_for('reportes.exportar_csv', tipo='mantenimientos', fecha_inicio=fecha_inicio, fecha_fin=fecha_fin) }}" 
+       class="btn btn-success">
+        <i class="fas fa-download"></i> Exportar CSV
+    </a>
+    {% endif %}
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="fas fa-filter"></i> Filtros</h5>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('reportes.reporte_mantenimientos') }}">
+            <div class="row">
+                <div class="col-md-2 mb-3">
+                    <label for="fecha_inicio" class="form-label">Fecha Inicio</label>
+                    <input type="date" class="form-control" id="fecha_inicio" name="fecha_inicio"
+                           value="{{ fecha_inicio }}" required>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label for="fecha_fin" class="form-label">Fecha Fin</label>
+                    <input type="date" class="form-control" id="fecha_fin" name="fecha_fin"
+                           value="{{ fecha_fin }}" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="vehiculo_id" class="form-label">Vehículo</label>
+                    <select name="vehiculo_id" class="form-select">
+                        <option value="">Todos los vehículos</option>
+                        {% for vehiculo in vehiculos %}
+                        <option value="{{ vehiculo.id }}" {% if vehiculo_id == vehiculo.id %}selected{% endif %}>
+                            {{ vehiculo.placa_nueva or vehiculo.placa_anterior }} - {{ vehiculo.vehiculo }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="tipo_servicio" class="form-label">Tipo de Servicio</label>
+                    <select name="tipo_servicio" class="form-select">
+                        <option value="">Todos los tipos</option>
+                        {% for tipo in tipos_servicio %}
+                        <option value="{{ tipo }}" {% if tipo_servicio == tipo %}selected{% endif %}>
+                            {{ tipo }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 mb-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Aplicar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Estadísticas Resumen -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">{{ estadisticas.total_servicios }}</h4>
+                <p class="mb-0">Total Servicios</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">${{ "%.2f"|format(estadisticas.costo_total or 0) }}</h4>
+                <p class="mb-0">Costo Total</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">{{ servicios_por_tipo|length }}</h4>
+                <p class="mb-0">Tipos de Servicio</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">{{ estadisticas.periodo }}</h4>
+                <p class="mb-0">Período</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Servicios por Tipo -->
+<div class="card mb-4">
+    <div class="card-header bg-warning text-white">
+        <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Servicios por Tipo</h5>
+    </div>
+    <div class="card-body">
+        {% if servicios_por_tipo %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-warning">
+                    <tr>
+                        <th>Tipo de Servicio</th>
+                        <th class="text-center">Cantidad</th>
+                        <th class="text-center">Costo Total</th>
+                        <th class="text-center">Costo Promedio</th>
+                        <th class="text-center">Porcentaje</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for servicio in servicios_por_tipo %}
+                    <tr>
+                        <td>
+                            <span class="badge 
+                                {% if servicio.tipo_servicio == 'Preventivo' %}bg-success
+                                {% elif servicio.tipo_servicio == 'Correctivo' %}bg-danger
+                                {% elif servicio.tipo_servicio == 'Lavado' %}bg-info
+                                {% else %}bg-secondary{% endif %}">
+                                {{ servicio.tipo_servicio }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-primary">{{ servicio.cantidad }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-success">${{ "%.2f"|format(servicio.costo_total or 0) }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-secondary">
+                                ${{ "%.2f"|format((servicio.costo_total or 0) / servicio.cantidad if servicio.cantidad > 0 else 0) }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            {% set porcentaje = (servicio.cantidad / estadisticas.total_servicios * 100) if estadisticas.total_servicios > 0 else 0 %}
+                            <div class="progress">
+                                <div class="progress-bar 
+                                    {% if servicio.tipo_servicio == 'Preventivo' %}bg-success
+                                    {% elif servicio.tipo_servicio == 'Correctivo' %}bg-danger
+                                    {% elif servicio.tipo_servicio == 'Lavado' %}bg-info
+                                    {% else %}bg-secondary{% endif %}" 
+                                    role="progressbar" 
+                                    aria-valuenow="{{ porcentaje }}" 
+                                    aria-valuemin="0" 
+                                    aria-valuemax="100"
+                                    style="width: {{ porcentaje }}%">
+                                    {{ "%.1f"|format(porcentaje) }}%
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-active">
+                    <tr>
+                        <td><strong>Totales</strong></td>
+                        <td class="text-center"><strong>{{ estadisticas.total_servicios }}</strong></td>
+                        <td class="text-center"><strong>${{ "%.2f"|format(estadisticas.costo_total or 0) }}</strong></td>
+                        <td class="text-center">
+                            <strong>${{ "%.2f"|format((estadisticas.costo_total or 0) / estadisticas.total_servicios if estadisticas.total_servicios > 0 else 0) }}</strong>
+                        </td>
+                        <td class="text-center"><strong>100%</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-tools fa-3x text-muted mb-3"></i>
+            <h4>No hay servicios en el período seleccionado</h4>
+            <p class="text-muted">No se encontraron servicios con los filtros aplicados.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Servicios Recientes -->
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0"><i class="fas fa-list"></i> Servicios Recientes (Últimos 50)</h5>
+    </div>
+    <div class="card-body">
+        {% if servicios_recientes %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-info">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Vehículo</th>
+                        <th>Tipo de Servicio</th>
+                        <th class="text-center">Costo</th>
+                        <th>Observaciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for servicio in servicios_recientes %}
+                    <tr>
+                        <td>{{ servicio.fecha.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            <strong>{{ servicio.vehiculo.placa_nueva or servicio.vehiculo.placa_anterior }}</strong>
+                            <br><small class="text-muted">{{ servicio.vehiculo.vehiculo }}</small>
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if servicio.tipo_servicio == 'Preventivo' %}bg-success
+                                {% elif servicio.tipo_servicio == 'Correctivo' %}bg-danger
+                                {% elif servicio.tipo_servicio == 'Lavado' %}bg-info
+                                {% else %}bg-secondary{% endif %}">
+                                {{ servicio.tipo_servicio }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            {% if servicio.cantidad_dispersada %}
+                            <span class="badge bg-warning">${{ "%.2f"|format(servicio.cantidad_dispersada) }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if servicio.observaciones %}
+                            <small title="{{ servicio.observaciones }}">
+                                {{ servicio.observaciones[:50] }}{% if servicio.observaciones|length > 50 %}...{% endif %}
+                            </small>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-tools fa-3x text-muted mb-3"></i>
+            <h4>No hay servicios recientes</h4>
+            <p class="text-muted">No se encontraron servicios con los filtros aplicados.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Establecer fecha máxima como hoy
+    const hoy = new Date().toISOString().split('T')[0];
+    document.getElementById('fecha_fin').max = hoy;
+    
+    // Validar que fecha inicio no sea mayor a fecha fin
+    const fechaInicio = document.getElementById('fecha_inicio');
+    const fechaFin = document.getElementById('fecha_fin');
+    
+    fechaInicio.addEventListener('change', function() {
+        fechaFin.min = this.value;
+    });
+    
+    fechaFin.addEventListener('change', function() {
+        fechaInicio.max = this.value;
+    });
+});
+</script>
+
+<style>
+.progress {
+    height: 20px;
+}
+.progress-bar {
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+</style>
+{% endblock %}

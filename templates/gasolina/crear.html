@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-plus"></i> Nuevo Registro de Gasolina</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('gasolina.crear_registro') }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="vehiculo_id" class="form-label">Vehículo *</label>
+                            <select class="form-select" id="vehiculo_id" name="vehiculo_id" required>
+                                <option value="">Seleccionar vehículo...</option>
+                                {% for vehiculo in vehiculos %}
+                                <option value="{{ vehiculo.id }}" {% if request.args.get('vehiculo_id')|int == vehiculo.id %}selected{% endif %}>
+                                    {{ vehiculo.placa_nueva or vehiculo.placa_anterior }} - {{ vehiculo.vehiculo }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <!-- TEMPLATES/GASOLINA/CREAR.HTML -->
+
+                        <div class="mb-3">
+                            <label for="tarjeta_id" class="form-label">Tarjeta de Gasolina</label>
+                            <!-- Select Dinámico -->
+                            <select class="form-select" id="tarjeta_id" name="tarjeta_id" required onchange="actualizarSaldoVisible()">
+                                <option value="" selected disabled>-- Seleccione una tarjeta --</option>
+                                
+                                {% for tarjeta in tarjetas %}
+                                <option value="{{ tarjeta.id }}" 
+                                        data-saldo="{{ tarjeta.saldo_actual }}"
+                                        data-numero="{{ tarjeta.numero_tarjeta }}">
+                                    {{ tarjeta.numero_tarjeta }} - Saldo: ${{ "%.2f"|format(tarjeta.saldo_actual) }}
+                                </option>
+                                {% endfor %}
+                                
+                                {% if not tarjetas_activas %}
+                                <option value="" disabled>No hay tarjetas activas disponibles</option>
+                                {% endif %}
+                            </select>
+                            
+                            <!-- Indicador de Saldo en Tiempo Real -->
+                            <div class="form-text mt-2">
+                                Saldo Disponible en Tarjeta: 
+                                <strong id="saldo_disponible" class="text-success">$0.00</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="fecha" class="form-label">Fecha *</label>
+                            <input type="date" class="form-control" id="fecha" name="fecha" 
+                                   value="{{ now.strftime('%Y-%m-%d') if now else '' }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cantidad_dispersada" class="form-label fw-bold">Importe Descontado (Pesos)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" step="0.01" class="form-control" id="cantidad_dispersada" name="cantidad_dispersada" required placeholder="0.00">
+                            </div>
+                            <div class="form-text text-muted">Este monto se descontará automáticamente del saldo de la tarjeta seleccionada.</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="ticket_cliente" class="form-label">Ticket de Cliente</label>
+                        <input type="text" class="form-control" id="ticket_cliente" name="ticket_cliente"
+                               placeholder="Número de ticket/comprobante">
+                        <div class="form-text text-muted">
+                            Opcional - Número proporcionado por la gasolinera
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="url_documento_soporte" class="form-label">URL Documento Soporte</label>
+                        <input type="url" class="form-control" id="url_documento_soporte" name="url_documento_soporte"
+                               placeholder="https://drive.google.com/... o https://empresa.com/documentos/..."
+                               pattern="https?://.+" title="Ingrese una URL válida comenzando con http:// o https://">
+                        <div class="form-text text-muted">
+                            Opcional - URL del documento digital (ticket escaneado, factura, etc.)
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="destino" class="form-label">Destino</label>
+                        <input type="text" class="form-control" id="destino" name="destino"
+                               placeholder="Ej: Viaje a cliente, Traslado interno, etc.">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="kilometraje_inicial" class="form-label">Kilometraje Inicial</label>
+                            <input type="number" class="form-control" id="kilometraje_inicial" name="kilometraje_inicial"
+                                   placeholder="Ej: 15000">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="kilometraje_final" class="form-label">Kilometraje Final</label>
+                            <input type="number" class="form-control" id="kilometraje_final" name="kilometraje_final"
+                                   placeholder="Ej: 15200">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nivel_gasolina_inicial" class="form-label">Nivel Gasolina Inicial</label>
+                            <select class="form-select" id="nivel_gasolina_inicial" name="nivel_gasolina_inicial">
+                                <option value="">Seleccionar...</option>
+                                <option value="Vacío">Vacío</option>
+                                <option value="1/4">1/4</option>
+                                <option value="1/2">1/2</option>
+                                <option value="3/4">3/4</option>
+                                <option value="Lleno">Lleno</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="nivel_gasolina_final" class="form-label">Nivel Gasolina Final</label>
+                            <select class="form-select" id="nivel_gasolina_final" name="nivel_gasolina_final">
+                                <option value="">Seleccionar...</option>
+                                <option value="Vacío">Vacío</option>
+                                <option value="1/4">1/4</option>
+                                <option value="1/2">1/2</option>
+                                <option value="3/4">3/4</option>
+                                <option value="Lleno">Lleno</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="observaciones" class="form-label">Observaciones</label>
+                        <textarea class="form-control" id="observaciones" name="observaciones" rows="3"
+                                  placeholder="Observaciones adicionales..."></textarea>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> Información Importante</h6>
+                        <p class="mb-0">
+                            La <strong>Tarjeta de Gasolina</strong> se vinculará permanentemente al vehículo seleccionado.
+                            Una vez registrada, no podrá cambiarse para mantener la integridad de los datos.
+                        </p>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('gasolina.listar_registros') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Guardar Registro
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const vehiculoSelect = document.getElementById('vehiculo_id');
+    const tarjetaInput = document.getElementById('tarjeta_gasolina');
+    
+    // Cargar tarjetas vinculadas cuando se selecciona un vehículo
+    vehiculoSelect.addEventListener('change', function() {
+        const vehiculoId = this.value;
+        if (vehiculoId) {
+            fetch(`/api/vehiculos/${vehiculoId}/tarjetas-gasolina`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.tarjetas_vinculadas && data.tarjetas_vinculadas.length > 0) {
+                        // Si ya tiene tarjetas vinculadas, sugerir la primera
+                        tarjetaInput.value = data.tarjetas_vinculadas[0];
+                        tarjetaInput.readOnly = true;
+                        tarjetaInput.style.backgroundColor = '#e9ecef';
+                        
+                        // Mostrar mensaje informativo
+                        showTarjetasVinculadasMessage(data.tarjetas_vinculadas);
+                    } else {
+                        tarjetaInput.readOnly = false;
+                        tarjetaInput.style.backgroundColor = '';
+                        tarjetaInput.value = '';
+                        hideTarjetasVinculadasMessage();
+                    }
+                });
+        }
+    });
+    
+    function showTarjetasVinculadasMessage(tarjetas) {
+        let existingMessage = document.getElementById('tarjetas-vinculadas-message');
+        if (existingMessage) {
+            existingMessage.remove();
+        }
+        
+        const message = document.createElement('div');
+        message.id = 'tarjetas-vinculadas-message';
+        message.className = 'alert alert-warning mt-2';
+        message.innerHTML = `
+            <i class="fas fa-info-circle"></i> 
+            Este vehículo ya tiene tarjetas vinculadas: <strong>${tarjetas.join(', ')}</strong>.
+            Se ha seleccionado la primera tarjeta automáticamente.
+        `;
+        
+        tarjetaInput.parentNode.appendChild(message);
+    }
+    
+    function hideTarjetasVinculadasMessage() {
+        const message = document.getElementById('tarjetas-vinculadas-message');
+        if (message) {
+            message.remove();
+        }
+    }
+    
+    // Cargar último kilometraje
+    function cargarUltimoKilometraje(vehiculoId) {
+        if (vehiculoId) {
+            fetch(`/api/vehiculos/${vehiculoId}/ultimo-kilometraje`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.kilometraje && data.kilometraje > 0) {
+                        document.getElementById('kilometraje_inicial').value = data.kilometraje;
+                    }
+                });
+        }
+    }
+    
+    vehiculoSelect.addEventListener('change', function() {
+        cargarUltimoKilometraje(this.value);
+    });
+    
+    // Cargar kilometraje inicial si hay un vehículo pre-seleccionado
+    const vehiculoPreseleccionado = vehiculoSelect.value;
+    if (vehiculoPreseleccionado) {
+        cargarUltimoKilometraje(vehiculoPreseleccionado);
+    }
+});
+function actualizarSaldoVisible() {
+    var selectElement = document.getElementById("tarjeta_id");
+    var saldoDisplay = document.getElementById("saldo_disponible");
+    
+    // Obtener la opción seleccionada
+    var selectedOption = selectElement.options[selectElement.selectedIndex];
+    
+    // Leer el saldo desde el atributo data-saldo
+    var saldo = selectedOption.getAttribute("data-saldo") || 0;
+    
+    // Actualizar el texto con formato de moneda
+    saldoDisplay.innerText = "$" + parseFloat(saldo).toFixed(2);
+    
+    // Lógica visual básica: Cambiar color si saldo es bajo
+    if (saldo < 100) {
+        saldoDisplay.className = "text-danger"; // Rojo
+    } else {
+        saldoDisplay.className = "text-success"; // Verde
+    }
+}
+</script>
+{% endblock %}

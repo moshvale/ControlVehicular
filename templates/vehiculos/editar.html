@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h4 class="mb-0"><i class="fas fa-edit"></i> Editar Vehículo</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('vehiculos.editar_vehiculo', id=vehiculo.id) }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="placa_anterior" class="form-label">Placa Anterior</label>
+                            <input type="text" class="form-control" id="placa_anterior" name="placa_anterior"
+                                   value="{{ vehiculo.placa_anterior or '' }}" placeholder="Ej: ABC123">
+                            <div class="form-text text-muted">
+                                Opcional - Solo si aplica
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="placa_nueva" class="form-label">Placa Nueva</label>
+                            {% if tiene_gasolina %}
+                            <input type="text" class="form-control"
+                                   value="{{ vehiculo.placa_nueva or '' }}"
+                                   placeholder="Ej: XYZ789" readonly
+                                   style="background-color: #e9ecef;">
+                            <div class="form-text text-warning">
+                                <i class="fas fa-lock"></i> Vinculada a tarjetas de gasolina - No modificable
+                            </div>
+                            {% else %}
+                            <input type="text" class="form-control" id="placa_nueva" name="placa_nueva"
+                                   value="{{ vehiculo.placa_nueva or '' }}" placeholder="Ej: XYZ789">
+                            <div class="form-text text-muted">
+                                Puede modificarse mientras no tenga registros de gasolina
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="vehiculo" class="form-label">Vehículo *</label>
+                        <input type="text" class="form-control" id="vehiculo" name="vehiculo"
+                               value="{{ vehiculo.vehiculo }}" placeholder="Ej: Toyota Corolla 2023" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="tarjeta_circulacion" class="form-label">Tarjeta de Circulación</label>
+                        <input type="text" class="form-control" id="tarjeta_circulacion" name="tarjeta_circulacion"
+                               value="{{ vehiculo.tarjeta_circulacion or '' }}" placeholder="Número de tarjeta de circulación">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="url_documento_soporte" class="form-label">URL Documento Soporte</label>
+                        <input type="url" class="form-control" id="url_documento_soporte" name="url_documento_soporte"
+                               value="{{ vehiculo.url_documento_soporte or '' }}"
+                               placeholder="https://drive.google.com/... o https://empresa.com/documentos/..."
+                               pattern="https?://.+" title="Ingrese una URL válida comenzando con http:// o https://">
+                        <div class="form-text text-muted">
+                            Opcional - URL del documento digital
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="color" class="form-label">Color</label>
+                            <input type="text" class="form-control" id="color" name="color"
+                                   value="{{ vehiculo.color or '' }}" placeholder="Ej: Rojo">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="resguardo_usuario" class="form-label">Usuario Resguardo</label>
+                            <input type="text" class="form-control" id="resguardo_usuario" name="resguardo_usuario"
+                                   value="{{ vehiculo.resguardo_usuario or '' }}" placeholder="Ej: Juan Pérez">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="area_uso" class="form-label">Área de Uso</label>
+                            <input type="text" class="form-control" id="area_uso" name="area_uso"
+                                   value="{{ vehiculo.area_uso or '' }}" placeholder="Ej: Departamento de Ventas">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="tipo_asignacion" class="form-label">Tipo de Asignación</label>
+                            <select class="form-select" id="tipo_asignacion" name="tipo_asignacion">
+                                <option value="">Seleccionar...</option>
+                                <option value="Asignación Fija" {% if vehiculo.tipo_asignacion == 'Asignación Fija' %}selected{% endif %}>Asignación Fija</option>
+                                <option value="Asignación Rotativa" {% if vehiculo.tipo_asignacion == 'Asignación Rotativa' %}selected{% endif %}>Asignación Rotativa</option>
+                                <option value="Uso General" {% if vehiculo.tipo_asignacion == 'Uso General' %}selected{% endif %}>Uso General</option>
+                                <option value="Directivo" {% if vehiculo.tipo_asignacion == 'Directivo' %}selected{% endif %}>Directivo</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    {% if tiene_gasolina %}
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle"></i> Restricción de Edición</h6>
+                        <p class="mb-0">
+                            La <strong>Placa Nueva</strong> no puede modificarse porque este vehículo ya tiene registros de gasolina vinculados.
+                            Esta restricción garantiza la integridad de los datos del sistema.
+                        </p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('vehiculos.listar_vehiculos') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save"></i> Actualizar Vehículo
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

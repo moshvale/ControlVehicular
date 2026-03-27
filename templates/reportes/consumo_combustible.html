@@ -1,0 +1,495 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-gas-pump"></i> Reporte de Consumo de Combustible</h1>
+    <div>
+        {% if puede_exportar_reportes() %}
+        <a href="{{ url_for('reportes.exportar_csv', tipo='consumo_combustible', fecha_inicio=fecha_inicio, fecha_fin=fecha_fin, vehiculo_id=vehiculo_id, tarjeta_gasolina=tarjeta_gasolina, resguardo_usuario=resguardo_usuario) }}" 
+           class="btn btn-outline-success">
+            <i class="fas fa-download"></i> Exportar CSV
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="fas fa-filter"></i> Filtros</h5>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('reportes.reporte_consumo_combustible') }}">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="fecha_inicio" class="form-label">Fecha Inicio</label>
+                    <input type="date" class="form-control" id="fecha_inicio" name="fecha_inicio" 
+                           value="{{ fecha_inicio }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="fecha_fin" class="form-label">Fecha Fin</label>
+                    <input type="date" class="form-control" id="fecha_fin" name="fecha_fin" 
+                           value="{{ fecha_fin }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="vehiculo_id" class="form-label">Vehículo</label>
+                    <select name="vehiculo_id" id="vehiculo_id" class="form-select">
+                        <option value="">Todos los vehículos</option>
+                        {% for vehiculo in vehiculos %}
+                        <option value="{{ vehiculo.id }}" {% if vehiculo_id == vehiculo.id %}selected{% endif %}>
+                            {{ vehiculo.placa_nueva or vehiculo.placa_anterior }} - {{ vehiculo.vehiculo }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="tarjeta_gasolina" class="form-label">Tarjeta Gasolina</label>
+                    <select name="tarjeta_gasolina" id="tarjeta_gasolina" class="form-select">
+                        <option value="">Todas las tarjetas</option>
+                        {% for tarjeta in tarjetas_gasolina %}
+                        <option value="{{ tarjeta }}" {% if tarjeta_gasolina == tarjeta %}selected{% endif %}>
+                            {{ tarjeta }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="resguardo_usuario" class="form-label">Usuario Resguardo</label>
+                    <select name="resguardo_usuario" id="resguardo_usuario" class="form-select">
+                        <option value="">Todos los usuarios</option>
+                        {% for resguardo in resguardos_usuarios %}
+                        <option value="{{ resguardo }}" {% if resguardo_usuario == resguardo %}selected{% endif %}>
+                            {{ resguardo }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Aplicar Filtros
+                    </button>
+                    <a href="{{ url_for('reportes.reporte_consumo_combustible') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-refresh"></i> Limpiar
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Estadísticas Resumen -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">{{ estadisticas.total_registros }}</h4>
+                <p class="mb-0">Registros</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">{{ "%.0f"|format(estadisticas.total_litros) }}</h4>
+                <p class="mb-0">Pesos Totales</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">{{ "%.1f"|format(estadisticas.promedio_por_registro) }}</h4>
+                <p class="mb-0">Promedio x Reg.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">{{ estadisticas.periodo }}</h4>
+                <p class="mb-0">Período</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gráficas Minimalistas -->
+<div class="row mb-4">
+    <!-- Gráfica de Consumo por Día -->
+    <div class="col-md-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Consumo Diario</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="graficaConsumoDiario" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfica de Consumo por Vehículo -->
+    <div class="col-md-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="fas fa-car"></i> Consumo por Vehículo</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="graficaConsumoVehiculo" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfica de Distribución por Tarjeta -->
+    <div class="col-md-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="fas fa-credit-card"></i> Distribución por Tarjeta</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="graficaDistribucionTarjeta" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfica de Tendencia Semanal -->
+    <div class="col-md-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="fas fa-chart-area"></i> Tendencia Semanal</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="graficaTendenciaSemanal" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de Registros Individuales -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0">
+        <h5 class="mb-0"><i class="fas fa-list"></i> Registros Individuales</h5>
+    </div>
+    <div class="card-body">
+        {% if registros %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Vehículo</th>
+                        <th>Usuario Resguardo</th>
+                        <th>Tarjeta Gasolina</th>
+                        <th>Ticket Cliente</th>
+                        <th>Destino</th>
+                        <th>Cantidad (L)</th>
+                        <th>Kilometraje</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in registros %}
+                    <tr>
+                        <td>{{ registro.Gasolina.fecha.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            <strong>{{ registro.Vehiculo.placa_nueva or registro.Vehiculo.placa_anterior }}</strong>
+                            <br><small class="text-muted">{{ registro.Vehiculo.vehiculo }}</small>
+                        </td>
+                        <td>{{ registro.Vehiculo.resguardo_usuario or 'No asignado' }}</td>
+                        <td>
+                            {% if registro.Gasolina.tarjeta_gasolina %}
+                            <span class="badge bg-secondary">{{ registro.Gasolina.tarjeta_gasolina }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if registro.Gasolina.ticket_cliente %}
+                            <span class="badge bg-info">{{ registro.Gasolina.ticket_cliente }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ registro.Gasolina.destino or '-' }}</td>
+                        <td>
+                            <span class="badge bg-primary">{{ "%.2f"|format(registro.Gasolina.cantidad_dispersada or 0) }} P</span>
+                        </td>
+                        <td>
+                            {% if registro.Gasolina.kilometraje_inicial and registro.Gasolina.kilometraje_final %}
+                            {{ registro.Gasolina.kilometraje_inicial }} - {{ registro.Gasolina.kilometraje_final }}
+                            <br><small class="text-success">+{{ registro.Gasolina.kilometraje_final - registro.Gasolina.kilometraje_inicial }} km</small>
+                            {% else %}
+                            <span class="text-muted">No registrado</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-gas-pump fa-3x text-muted mb-3"></i>
+            <h4>No se encontraron registros</h4>
+            <p class="text-muted">No hay registros de consumo de combustible para los filtros seleccionados.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Datos para gráficas (hidden) - FORMATO CORREGIDO -->
+<div id="datos-graficas" 
+     data-consumo-diario='{{ datos_graficas.consumo_diario | tojson | safe }}'
+     data-consumo-vehiculo='{{ datos_graficas.consumo_vehiculo | tojson | safe }}'
+     data-distribucion-tarjeta='{{ datos_graficas.distribucion_tarjeta | tojson | safe }}'
+     data-tendencia-semanal='{{ datos_graficas.tendencia_semanal | tojson | safe }}'
+     style="display: none;">
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Inicializando gráficas...');
+    
+    // Obtener datos del elemento hidden - FORMA CORRECTA
+    const datosElement = document.getElementById('datos-graficas');
+    
+    if (!datosElement) {
+        console.error('No se encontró el elemento de datos de gráficas');
+        return;
+    }
+
+    // Parsear datos JSON individualmente
+    const datosGraficas = {
+        consumo_diario: JSON.parse(datosElement.dataset.consumoDiario || '{}'),
+        consumo_vehiculo: JSON.parse(datosElement.dataset.consumoVehiculo || '{}'),
+        distribucion_tarjeta: JSON.parse(datosElement.dataset.distribucionTarjeta || '{}'),
+        tendencia_semanal: JSON.parse(datosElement.dataset.tendenciaSemanal || '{}')
+    };
+
+    console.log('Datos recibidos:', datosGraficas);
+
+    // Colores para las gráficas
+    const colores = ['#007bff', '#28a745', '#dc3545', '#ffc107', '#6f42c1', '#e83e8c'];
+    const coloresSuaves = ['rgba(0, 123, 255, 0.2)', 'rgba(40, 167, 69, 0.2)', 'rgba(220, 53, 69, 0.2)'];
+
+    // Función para mostrar mensaje de no datos
+    function mostrarMensajeNoDatos(canvasId, mensaje) {
+        const canvas = document.getElementById(canvasId);
+        if (canvas) {
+            const container = canvas.closest('.card-body');
+            container.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">${mensaje}</p>
+                </div>
+            `;
+        }
+    }
+
+    // Función para verificar si hay datos
+    function tieneDatosValidos(datos) {
+        return datos && datos.labels && datos.labels.length > 0 && datos.data && datos.data.length > 0;
+    }
+
+    // 1. Gráfica de Consumo Diario
+    if (tieneDatosValidos(datosGraficas.consumo_diario)) {
+        try {
+            const ctx = document.getElementById('graficaConsumoDiario').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: datosGraficas.consumo_diario.labels,
+                    datasets: [{
+                        label: 'Pesos por Día',
+                        data: datosGraficas.consumo_diario.data,
+                        borderColor: colores[0],
+                        backgroundColor: coloresSuaves[0],
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Consumo: ${context.parsed.y} pesos`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Pesos' }
+                        },
+                        x: {
+                            title: { display: true, text: 'Fecha' }
+                        }
+                    }
+                }
+            });
+            console.log('Gráfica de consumo diario creada exitosamente');
+        } catch (error) {
+            console.error('Error en gráfica consumo diario:', error);
+            mostrarMensajeNoDatos('graficaConsumoDiario', 'Error al cargar la gráfica');
+        }
+    } else {
+        console.warn('No hay datos para gráfica de consumo diario');
+        mostrarMensajeNoDatos('graficaConsumoDiario', 'No hay datos de consumo diario');
+    }
+
+    // 2. Gráfica de Consumo por Vehículo
+    if (tieneDatosValidos(datosGraficas.consumo_vehiculo)) {
+        try {
+            const ctx = document.getElementById('graficaConsumoVehiculo').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: datosGraficas.consumo_vehiculo.labels,
+                    datasets: [{
+                        label: 'Pesos',
+                        data: datosGraficas.consumo_vehiculo.data,
+                        backgroundColor: colores,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Consumo: ${context.parsed.x} Pesos`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Pesos' }
+                        }
+                    }
+                }
+            });
+            console.log('Gráfica de consumo por vehículo creada exitosamente');
+        } catch (error) {
+            console.error('Error en gráfica consumo vehículo:', error);
+            mostrarMensajeNoDatos('graficaConsumoVehiculo', 'Error al cargar la gráfica');
+        }
+    } else {
+        console.warn('No hay datos para gráfica de consumo por vehículo');
+        mostrarMensajeNoDatos('graficaConsumoVehiculo', 'No hay datos de consumo por vehículo');
+    }
+
+    // 3. Gráfica de Distribución por Tarjeta
+    if (tieneDatosValidos(datosGraficas.distribucion_tarjeta)) {
+        try {
+            const ctx = document.getElementById('graficaDistribucionTarjeta').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: datosGraficas.distribucion_tarjeta.labels,
+                    datasets: [{
+                        data: datosGraficas.distribucion_tarjeta.data,
+                        backgroundColor: colores,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((context.parsed / total) * 100);
+                                    return `${context.label}: ${context.parsed} P (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            console.log('Gráfica de distribución por tarjeta creada exitosamente');
+        } catch (error) {
+            console.error('Error en gráfica distribución tarjeta:', error);
+            mostrarMensajeNoDatos('graficaDistribucionTarjeta', 'Error al cargar la gráfica');
+        }
+    } else {
+        console.warn('No hay datos para gráfica de distribución por tarjeta');
+        mostrarMensajeNoDatos('graficaDistribucionTarjeta', 'No hay datos de distribución por tarjeta');
+    }
+
+    // 4. Gráfica de Tendencia Semanal
+    if (tieneDatosValidos(datosGraficas.tendencia_semanal)) {
+        try {
+            const ctx = document.getElementById('graficaTendenciaSemanal').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: datosGraficas.tendencia_semanal.labels,
+                    datasets: [{
+                        label: 'Consumo Semanal',
+                        data: datosGraficas.tendencia_semanal.data,
+                        backgroundColor: coloresSuaves[1],
+                        borderColor: colores[1],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Consumo: ${context.parsed.y} pesos`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Pesos' }
+                        },
+                        x: {
+                            title: { display: true, text: 'Semanas' }
+                        }
+                    }
+                }
+            });
+            console.log('Gráfica de tendencia semanal creada exitosamente');
+        } catch (error) {
+            console.error('Error en gráfica tendencia semanal:', error);
+            mostrarMensajeNoDatos('graficaTendenciaSemanal', 'Error al cargar la gráfica');
+        }
+    } else {
+        console.warn('No hay datos para gráfica de tendencia semanal');
+        mostrarMensajeNoDatos('graficaTendenciaSemanal', 'No hay datos de tendencia semanal');
+    }
+});
+</script>
+{% endblock %}

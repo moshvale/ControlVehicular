@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle de Gasolina{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            
+            <!-- Header del Detalle -->
+            <div class="card mb-4 shadow-sm border-primary">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-gas-pump"></i> Detalle de Consumo #{{ registro.id }}</h5>
+                    <span class="badge bg-light text-dark">{{ registro.fecha.strftime('%d/%m/%Y') }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Columna Izquierda: Vehículo -->
+                        <div class="col-md-6 mb-3">
+                            <h6 class="text-uppercase text-muted fw-bold" style="font-size: 0.8rem;">Vehículo</h6>
+                            <p class="mb-1">{{ registro.vehiculo.vehiculo }}</p>
+                            <p class="mb-0 text-muted">Placa: <strong>{{ registro.vehiculo.placa_nueva or registro.vehiculo.placa_anterior or 'N/A' }}</strong></p>
+                        </div>
+
+                        <!-- Columna Derecha: Tarjeta -->
+                        <div class="col-md-6 mb-3 border-start">
+                            <h6 class="text-uppercase text-muted fw-bold" style="font-size: 0.8rem;">Tarjeta Utilizada</h6>
+                            {% if registro.tarjeta %}
+                                <p class="mb-1">No. Tarjeta: <strong>{{ registro.tarjeta.numero_tarjeta }}</strong></p>
+                                <p class="mb-0 text-muted">Titular: {{ registro.tarjeta.titular or 'No asignado' }}</p>
+                            {% else %}
+                                <p class="mb-0 text-muted">Tarjeta eliminada o no especificada</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <!-- Importe -->
+                        <div class="col-md-4 mb-3">
+                            <h6 class="text-muted">Importe Descontado</h6>
+                            <h3 class="text-primary fw-bold">${{ "%.2f"|format(registro.cantidad_dispersada) }}</h3>
+                        </div>
+
+                        <!-- Kilometraje -->
+                        <div class="col-md-4 mb-3">
+                            <h6 class="text-muted">Kilometraje Recorrido</h6>
+                            <h5 class="fw-bold">
+                                {{ registro.kilometraje_final - registro.kilometraje_inicial if registro.kilometraje_inicial and registro.kilometraje_final else 'N/A' }} km
+                            </h5>
+                            <small class="text-muted">De {{ registro.kilometraje_inicial }} a {{ registro.kilometraje_final }}</small>
+                        </div>
+
+                        <!-- Ticket -->
+                        <div class="col-md-4 mb-3">
+                            <h6 class="text-muted">Ticket / Referencia</h6>
+                            <p class="fw-bold">{{ registro.ticket_cliente or 'N/A' }}</p>
+                        </div>
+                    </div>
+
+                    {% if registro.observaciones %}
+                    <div class="alert alert-light mt-3">
+                        <strong>Observaciones:</strong> {{ registro.observaciones }}
+                    </div>
+                    {% endif %}
+
+                </div>
+                <div class="card-footer bg-light text-end">
+                    <a href="{{ url_for('gasolina.editar_registro', id=registro.id) }}" class="btn btn-warning btn-sm">
+                        <i class="fas fa-edit"></i> Editar
+                    </a>
+                    <a href="{{ url_for('gasolina.listar_registros') }}" class="btn btn-secondary btn-sm">
+                        Volver
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

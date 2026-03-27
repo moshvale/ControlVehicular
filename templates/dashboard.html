@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1>Dashboard Principal</h1>
+        <p class="lead">Bienvenido al Sistema de Control Vehicular</p>
+        
+        <!-- Alertas de Impuestos -->
+        {% if impuestos_vencidos > 0 or impuestos_proximos > 0 %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Alertas de Impuestos</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% if impuestos_vencidos > 0 %}
+                            <div class="col-md-6">
+                                <div class="alert alert-danger mb-0">
+                                    <i class="fas fa-times-circle"></i>
+                                    <strong>{{ impuestos_vencidos }} impuesto(s) VENCIDO(S)</strong>
+                                    <br><small>Requieren atención inmediata</small>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if impuestos_proximos > 0 %}
+                            <div class="col-md-6">
+                                <div class="alert alert-warning mb-0">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <strong>{{ impuestos_proximos }} impuesto(s) por vencer</strong>
+                                    <br><small>Próximos 7 días</small>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Estadísticas Rápidas -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="mb-0">{{ total_vehiculos }}</h4>
+                                <p class="mb-0">Vehículos</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-car fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="mb-0">{{ total_registros_gasolina }}</h4>
+                                <p class="mb-0">Registros Gasolina</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-gas-pump fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="mb-0">{{ total_servicios }}</h4>
+                                <p class="mb-0">Servicios</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-tools fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="mb-0">{{ total_impuestos }}</h4>
+                                <p class="mb-0">Impuestos</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-file-invoice-dollar fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Módulos del Sistema -->
+        <div class="row mt-4">
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body text-center">
+                        <i class="fas fa-car fa-3x mb-3"></i>
+                        <h5 class="card-title">Vehículos</h5>
+                        <p class="card-text">Gestión de flota vehicular</p>
+                        <a href="{{ url_for('vehiculos.listar_vehiculos') }}" class="btn btn-light btn-sm">
+                            Gestionar <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body text-center">
+                        <i class="fas fa-gas-pump fa-3x mb-3"></i>
+                        <h5 class="card-title">Gasolina</h5>
+                        <p class="card-text">Control de combustible</p>
+                        <a href="{{ url_for('gasolina.listar_registros') }}" class="btn btn-light btn-sm">
+                            Gestionar <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body text-center">
+                        <i class="fas fa-tools fa-3x mb-3"></i>
+                        <h5 class="card-title">Servicios</h5>
+                        <p class="card-text">Mantenimiento vehicular</p>
+                        <a href="{{ url_for('servicios.listar_servicios') }}" class="btn btn-light btn-sm">
+                            Gestionar <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body text-center">
+                        <i class="fas fa-file-invoice-dollar fa-3x mb-3"></i>
+                        <h5 class="card-title">Impuestos</h5>
+                        <p class="card-text">Pagos y vencimientos</p>
+                        <a href="{{ url_for('impuestos.listar_impuestos') }}" class="btn btn-light btn-sm">
+                            Gestionar <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Última Actividad -->
+        <div class="row mt-5">
+            <!-- Últimos Registros de Gasolina -->
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-history"></i> Última Gasolina</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if ultimos_registros_gasolina %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Vehículo</th>
+                                        <th>Cantidad</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for registro in ultimos_registros_gasolina %}
+                                    <tr>
+                                        <td>{{ registro.fecha.strftime('%d/%m') }}</td>
+                                        <td>
+                                            <small>{{ registro.vehiculo.placa_nueva or registro.vehiculo.placa_anterior }}</small>
+                                        </td>
+                                        <td><span class="badge bg-primary">{{ "%.0f"|format(registro.cantidad_dispersada or 0) }}L</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center mt-2">
+                            <a href="{{ url_for('gasolina.listar_registros') }}" class="btn btn-outline-success btn-sm">
+                                Ver todos
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-gas-pump fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">Sin registros</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Últimos Servicios -->
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-header bg-warning text-white">
+                        <h5 class="mb-0"><i class="fas fa-history"></i> Últimos Servicios</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if ultimos_servicios %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Vehículo</th>
+                                        <th>Servicio</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for servicio in ultimos_servicios %}
+                                    <tr>
+                                        <td>{{ servicio.fecha.strftime('%d/%m') }}</td>
+                                        <td>
+                                            <small>{{ servicio.vehiculo.placa_nueva or servicio.vehiculo.placa_anterior }}</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if servicio.tipo_servicio == 'Preventivo' %}bg-success
+                                                {% elif servicio.tipo_servicio == 'Correctivo' %}bg-danger
+                                                {% else %}bg-secondary{% endif %}">
+                                                {{ servicio.tipo_servicio[:3] }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center mt-2">
+                            <a href="{{ url_for('servicios.listar_servicios') }}" class="btn btn-outline-warning btn-sm">
+                                Ver todos
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-tools fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">Sin servicios</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Próximos Impuestos -->
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-history"></i> Próximos Impuestos</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if ultimos_impuestos %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Venc.</th>
+                                        <th>Vehículo</th>
+                                        <th>Tipo</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for impuesto in ultimos_impuestos %}
+                                    {% set estado_impuesto = obtener_estado_impuesto(impuesto.fecha.strftime('%Y-%m-%d')) %}
+                                    {% set clase_estado = obtener_clase_estado(estado_impuesto) %}
+                                    <tr>
+                                        <td>{{ impuesto.fecha.strftime('%d/%m') }}</td>
+                                        <td>
+                                            <small>{{ impuesto.vehiculo.placa_nueva or impuesto.vehiculo.placa_anterior }}</small>
+                                        </td>
+                                        <td>
+                                            <small>{{ impuesto.tipo_impuesto[:3] }}</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ clase_estado }}">
+                                                {% if estado_impuesto == 'vencido' %}
+                                                !
+                                                {% elif estado_impuesto == 'proximo_vencer' %}
+                                                ¡
+                                                {% else %}
+                                                ✓
+                                                {% endif %}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center mt-2">
+                            <a href="{{ url_for('impuestos.listar_impuestos') }}" class="btn btn-outline-info btn-sm">
+                                Ver todos
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-file-invoice-dollar fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">Sin impuestos</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumen General -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Resumen General del Sistema</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <h3>{{ total_vehiculos }}</h3>
+                                <p class="text-muted">Vehículos</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h3>{{ total_registros_gasolina }}</h3>
+                                <p class="text-muted">Cargas de Gasolina</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h3>{{ total_servicios }}</h3>
+                                <p class="text-muted">Servicios</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h3>{{ total_impuestos }}</h3>
+                                <p class="text-muted">Impuestos</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Funciones para determinar estado de impuestos
+function obtener_estado_impuesto(fechaStr) {
+    const hoy = new Date();
+    const fechaImpuesto = new Date(fechaStr);
+    const diasRestantes = Math.floor((fechaImpuesto - hoy) / (1000 * 60 * 60 * 24));
+    
+    if (diasRestantes < 0) return 'vencido';
+    if (diasRestantes <= 7) return 'proximo_vencer';
+    return 'vigente';
+}
+
+function obtener_clase_estado(estado) {
+    if (estado === 'vencido') return 'danger';
+    if (estado === 'proximo_vencer') return 'warning';
+    return 'success';
+}
+</script>
+{% endblock %}

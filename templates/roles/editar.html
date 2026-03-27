@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h4 class="mb-0"><i class="fas fa-edit"></i> Editar Rol</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('roles_permisos.editar_rol', id=rol.id) }}">
+                    <div class="mb-3">
+                        <label for="nombre_rol" class="form-label">Nombre del Rol *</label>
+                        <input type="text" class="form-control" id="nombre_rol" name="nombre_rol"
+                               value="{{ rol.nombre_rol }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="descripcion" name="descripcion"
+                                  rows="3">{{ rol.descripcion or '' }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title"><i class="fas fa-users"></i> Usuarios con este Rol</h6>
+                                <p class="card-text mb-2">{{ rol.usuarios|length }} usuario(s) asignado(s)</p>
+                                {% if rol.usuarios|length > 0 %}
+                                <small class="text-muted">
+                                    Usuarios: 
+                                    {% for usuario in rol.usuarios %}
+                                    <span class="badge bg-secondary">{{ usuario.username }}</span>
+                                    {% endfor %}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('roles_permisos.listar_roles') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <a href="{{ url_for('roles_permisos.gestionar_permisos', id=rol.id) }}" class="btn btn-info me-md-2">
+                            <i class="fas fa-key"></i> Gestionar Permisos
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save"></i> Actualizar Rol
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

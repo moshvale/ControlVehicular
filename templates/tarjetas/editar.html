@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Tarjeta{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">Editar Tarjeta</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="numero_tarjeta" class="form-label">Número de Tarjeta</label>
+                            <input type="text" class="form-control" id="numero_tarjeta" name="numero_tarjeta" value="{{ tarjeta.numero_tarjeta }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="titular" class="form-label">Titular / Responsable</label>
+                            <input type="text" class="form-control" id="titular" name="titular" value="{{ tarjeta.titular or '' }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="estado" class="form-label">Estado</label>
+                            <select class="form-select" id="estado" name="estado">
+                                <option value="Activa" {{ 'selected' if tarjeta.estado == 'Activa' }}>Activa</option>
+                                <option value="Inactiva" {{ 'selected' if tarjeta.estado == 'Inactiva' }}>Inactiva</option>
+                                <option value="Robada" {{ 'selected' if tarjeta.estado == 'Robada' }}>Robada</option>
+                                <option value="Por Conciliar" {{ 'selected' if tarjeta.estado == 'Por Conciliar' }}>Por Conciliar</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Informativo: Saldo Actual -->
+                        <div class="alert alert-info">
+                            <strong>Saldo Actual:</strong> ${{ "%.2f"|format(tarjeta.saldo_current) if tarjeta.saldo_current else "%.2f"|format(tarjeta.saldo_actual) }}
+                            <br>
+                            <small class="text-muted">Para modificar el saldo, use la opción "Transferir Saldo".</small>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('tarjetas.listar_tarjetas') }}" class="btn btn-secondary me-md-2">Cancelar</a>
+                            <button type="submit" class="btn btn-warning text-dark">Actualizar Datos</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,301 @@
+{# template-lint-disable css-propertyvalueexpected css-ruleorselectorexpected #}
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-chart-line"></i> Reporte de Gastos por Vehículo</h1>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="fas fa-filter"></i> Filtros</h5>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('reportes.reporte_gastos_vehiculos') }}">
+            <div class="row">
+                <div class="col-md-5 mb-3">
+                    <label for="fecha_inicio" class="form-label">Fecha Inicio</label>
+                    <input type="date" class="form-control" id="fecha_inicio" name="fecha_inicio"
+                           value="{{ fecha_inicio }}" required>
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label for="fecha_fin" class="form-label">Fecha Fin</label>
+                    <input type="date" class="form-control" id="fecha_fin" name="fecha_fin"
+                           value="{{ fecha_fin }}" required>
+                </div>
+                <div class="col-md-2 mb-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Aplicar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Estadísticas Resumen -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">{{ estadisticas.vehiculos_con_gastos }}</h4>
+                <p class="mb-0">Vehículos con Gastos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">${{ "%.2f"|format(estadisticas.total_gasolina) }}</h4>
+                <p class="mb-0">Total Gasolina</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">${{ "%.2f"|format(estadisticas.total_servicios) }}</h4>
+                <p class="mb-0">Total Servicios</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h4 class="mb-0">${{ "%.2f"|format(estadisticas.gasto_total) }}</h4>
+                <p class="mb-0">Gasto Total</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Distribución de Gastos -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0">Distribución por Tipo</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <h4>${{ "%.2f"|format(estadisticas.gasto_total) }}</h4>
+                    <p class="text-muted">Gasto Total</p>
+                </div>
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Gasolina:</span>
+                        <span>${{ "%.2f"|format(estadisticas.total_gasolina) }}</span>
+                    </div>
+                    {% set porcentaje_gasolina = (estadisticas.total_gasolina / estadisticas.gasto_total * 100) if estadisticas.gasto_total > 0 else 0 %}
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             aria-valuenow="{{ porcentaje_gasolina }}" aria-valuemin="0" aria-valuemax="100"
+                             style="width: {{ porcentaje_gasolina }}%">
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Servicios:</span>
+                        <span>${{ "%.2f"|format(estadisticas.total_servicios) }}</span>
+                    </div>
+                    {% set porcentaje_servicios = (estadisticas.total_servicios / estadisticas.gasto_total * 100) if estadisticas.gasto_total > 0 else 0 %}
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-warning" role="progressbar" 
+                             aria-valuenow="{{ porcentaje_servicios }}" aria-valuemin="0" aria-valuemax="100"
+                             style="width: {{ porcentaje_servicios }}%">
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Impuestos:</span>
+                        <span>${{ "%.2f"|format(estadisticas.total_impuestos) }}</span>
+                    </div>
+                    {% set porcentaje_impuestos = (estadisticas.total_impuestos / estadisticas.gasto_total * 100) if estadisticas.gasto_total > 0 else 0 %}
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-info" role="progressbar" 
+                             aria-valuenow="{{ porcentaje_impuestos }}" aria-valuemin="0" aria-valuemax="100"
+                             style="width: {{ porcentaje_impuestos }}%">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">Resumen del Período</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <h3>${{ "%.2f"|format(estadisticas.gasto_total) }}</h3>
+                        <p class="text-muted">Gasto Total</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h3>{{ estadisticas.vehiculos_con_gastos }}</h3>
+                        <p class="text-muted">Vehículos Activos</p>
+                    </div>
+                    <div class="col-md-4">
+                        {% set gasto_promedio = estadisticas.gasto_total / estadisticas.vehiculos_con_gastos if estadisticas.vehiculos_con_gastos > 0 else 0 %}
+                        <h3>${{ "%.2f"|format(gasto_promedio) }}</h3>
+                        <p class="text-muted">Gasto Promedio/Vehículo</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Período:</strong> {{ estadisticas.periodo }}</p>
+                        {% set dias_periodo = (fecha_fin|string|to_date - fecha_inicio|string|to_date).days + 1 %}
+                        <p><strong>Días:</strong> {{ dias_periodo }} días</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Gasolina:</strong> ${{ "%.2f"|format(estadisticas.total_gasolina) }}</p>
+                        <p><strong>Servicios:</strong> ${{ "%.2f"|format(estadisticas.total_servicios) }}</p>
+                        <p><strong>Impuestos:</strong> ${{ "%.2f"|format(estadisticas.total_impuestos) }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de Gastos por Vehículo -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-table"></i> Gastos por Vehículo</h5>
+    </div>
+    <div class="card-body">
+        {% if resultados %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Vehículo</th>
+                        <th>Placa</th>
+                        <th class="text-center">Gasolina</th>
+                        <th class="text-center">Servicios</th>
+                        <th class="text-center">Impuestos</th>
+                        <th class="text-center">Gasto Total</th>
+                        <th class="text-center">% del Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resultado in resultados %}
+                    {% if resultado.gasto_total > 0 %}
+                    <tr>
+                        <td>
+                            <strong>{{ resultado.vehiculo }}</strong>
+                        </td>
+                        <td>
+                            {{ resultado.placa_nueva or resultado.placa_anterior }}
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-success">${{ "%.2f"|format(resultado.total_gasolina or 0) }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-warning">${{ "%.2f"|format(resultado.total_servicios or 0) }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-info">${{ "%.2f"|format(resultado.total_impuestos or 0) }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-danger fs-6">${{ "%.2f"|format(resultado.gasto_total or 0) }}</span>
+                        </td>
+                        <td class="text-center">
+                            {% set porcentaje = (resultado.gasto_total / estadisticas.gasto_total * 100) if estadisticas.gasto_total > 0 else 0 %}
+                            {% if porcentaje > 20 %}
+                            <div class="progress">
+                                <div class="progress-bar bg-danger" role="progressbar" 
+                                     aria-valuenow="{{ porcentaje }}" aria-valuemin="0" aria-valuemax="100"
+                                     style="width: {{ porcentaje }}%">
+                                    {{ "%.1f"|format(porcentaje) }}%
+                                </div>
+                            </div>
+                            {% elif porcentaje > 10 %}
+                            <div class="progress">
+                                <div class="progress-bar bg-warning" role="progressbar" 
+                                     aria-valuenow="{{ porcentaje }}" aria-valuemin="0" aria-valuemax="100"
+                                     style="width: {{ porcentaje }}%">
+                                    {{ "%.1f"|format(porcentaje) }}%
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="progress">
+                                <div class="progress-bar bg-success" role="progressbar" 
+                                     aria-valuenow="{{ porcentaje }}" aria-valuemin="0" aria-valuemax="100"
+                                     style="width: {{ porcentaje }}%">
+                                    {{ "%.1f"|format(porcentaje) }}%
+                                </div>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-active">
+                    <tr>
+                        <td colspan="2"><strong>Totales Generales</strong></td>
+                        <td class="text-center">
+                            <strong>${{ "%.2f"|format(estadisticas.total_gasolina) }}</strong>
+                        </td>
+                        <td class="text-center">
+                            <strong>${{ "%.2f"|format(estadisticas.total_servicios) }}</strong>
+                        </td>
+                        <td class="text-center">
+                            <strong>${{ "%.2f"|format(estadisticas.total_impuestos) }}</strong>
+                        </td>
+                        <td class="text-center">
+                            <strong>${{ "%.2f"|format(estadisticas.gasto_total) }}</strong>
+                        </td>
+                        <td class="text-center">
+                            <strong>100%</strong>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-car fa-3x text-muted mb-3"></i>
+            <h4>No hay gastos en el período seleccionado</h4>
+            <p class="text-muted">No se encontraron gastos registrados con los filtros aplicados.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Establecer fecha máxima como hoy
+    const hoy = new Date().toISOString().split('T')[0];
+    document.getElementById('fecha_fin').max = hoy;
+    
+    // Validar que fecha inicio no sea mayor a fecha fin
+    const fechaInicio = document.getElementById('fecha_inicio');
+    const fechaFin = document.getElementById('fecha_fin');
+    
+    fechaInicio.addEventListener('change', function() {
+        fechaFin.min = this.value;
+    });
+    
+    fechaFin.addEventListener('change', function() {
+        fechaInicio.max = this.value;
+    });
+});
+</script>
+
+<style>
+.progress {
+    height: 20px;
+}
+.progress-bar {
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+</style>
+{% endblock %}

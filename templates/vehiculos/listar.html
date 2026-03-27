@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-car"></i> Gestión de Vehículos</h1>
+    {% if tiene_permiso('vehiculos.crear') %}
+    <a href="{{ url_for('vehiculos.crear_vehiculo') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nuevo Vehículo
+    </a>
+    {% endif %}
+</div>
+
+<!-- Buscador -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('vehiculos.listar_vehiculos') }}">
+            <div class="row">
+                <div class="col-md-8">
+                    <input type="text" name="busqueda" class="form-control"
+                           placeholder="Buscar por placa, vehículo, área o tarjeta..."
+                           value="{{ busqueda }}">
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de Vehículos -->
+<div class="card">
+    <div class="card-body">
+        {% if vehiculos.items %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Placa</th>
+                        <th>Tarjeta Circulación</th>
+                        <th>Vehículo</th>
+                        <th>Color</th>
+                        <th>Área de Uso</th>
+                        <th>Asignación</th>
+                        <th>Observaciones</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vehiculo in vehiculos.items %}
+                    <tr>
+                        <td>
+                            <strong>{{ vehiculo.placa_nueva or vehiculo.placa_anterior }}</strong>
+                            {% if vehiculo.placa_anterior and vehiculo.placa_nueva %}
+                            <br><small class="text-muted">Ant: {{ vehiculo.placa_anterior }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ vehiculo.tarjeta_circulacion or 'No especificada' }}</small>
+                            {% if vehiculo.tarjeta_circulacion %}
+                            <br><span class="badge bg-info">Vinculada</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ vehiculo.vehiculo }}</td>
+                        <td>{{ vehiculo.color or '-' }}</td>
+                        <td>{{ vehiculo.area_uso or '-' }}</td>
+                        <td>{{ vehiculo.tipo_asignacion or '-' }}</td>
+                        <td>
+                            {% if vehiculo.observaciones %}
+                            <small class="text-muted" title="{{ vehiculo.observaciones }}">
+                                {{ vehiculo.observaciones[:50] }}{% if vehiculo.observaciones|length > 50 %}...{% endif %}
+                            </small>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('vehiculos.ver_vehiculo', id=vehiculo.id) }}"
+                                   class="btn btn-outline-info" title="Ver">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                
+                                {% if tiene_permiso('vehiculos.actualizar') %}
+                                <a href="{{ url_for('vehiculos.editar_vehiculo', id=vehiculo.id) }}"
+                                   class="btn btn-outline-warning" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% endif %}
+                                
+                                {% if tiene_permiso('vehiculos.eliminar') %}
+                                <form method="POST" action="{{ url_for('vehiculos.eliminar_vehiculo', id=vehiculo.id) }}"
+                                      class="d-inline" onsubmit="return confirm('¿Estás seguro de eliminar este vehículo?');">
+                                    <button type="submit" class="btn btn-outline-danger" title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginación -->
+        {% if vehiculos.pages > 1 %}
+        <nav aria-label="Paginación de vehículos">
+            <ul class="pagination justify-content-center">
+                {% if vehiculos.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('vehiculos.listar_vehiculos', pagina=vehiculos.prev_num, busqueda=busqueda) }}">
+                        Anterior
+                    </a>
+                </li>
+                {% endif %}
+                {% for page_num in vehiculos.iter_pages() %}
+                    {% if page_num %}
+                        <li class="page-item {% if page_num == vehiculos.page %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('vehiculos.listar_vehiculos', pagina=page_num, busqueda=busqueda) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+                {% if vehiculos.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('vehiculos.listar_vehiculos', pagina=vehiculos.next_num, busqueda=busqueda) }}">
+                        Siguiente
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-car fa-3x text-muted mb-3"></i>
+            <h4>No se encontraron vehículos</h4>
+            <p class="text-muted">
+                {% if busqueda %}
+                No hay vehículos que coincidan con tu búsqueda.
+                {% else %}
+                Aún no hay vehículos registrados en el sistema.
+                {% endif %}
+            </p>
+            {% if tiene_permiso('vehiculos.crear') %}
+            <a href="{{ url_for('vehiculos.crear_vehiculo') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Agregar Primer Vehículo
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Información de permisos -->
+{% if not tiene_permiso('vehiculos.crear') or not tiene_permiso('vehiculos.actualizar') or not tiene_permiso('vehiculos.eliminar') %}
+<div class="alert alert-info mt-4">
+    <h5><i class="fas fa-info-circle"></i> Información de Permisos</h5>
+    <p class="mb-0">
+        Algunas acciones pueden no estar disponibles debido a las restricciones de permisos de tu rol.
+        {% if not tiene_permiso('vehiculos.crear') %}
+        <br><strong>No tienes permiso</strong> para crear nuevos vehículos.
+        {% endif %}
+        {% if not tiene_permiso('vehiculos.actualizar') %}
+        <br><strong>No tienes permiso</strong> para editar vehículos existentes.
+        {% endif %}
+        {% if not tiene_permiso('vehiculos.eliminar') %}
+        <br><strong>No tienes permiso</strong> para eliminar vehículos.
+        {% endif %}
+    </p>
+</div>
+{% endif %}
+
+<!-- Información sobre vinculación placa-tarjeta -->
+<div class="alert alert-warning mt-4">
+    <h5><i class="fas fa-link"></i> Información sobre Vinculación</h5>
+    <p class="mb-0">
+        <strong>Placa Nueva</strong> y <strong>Tarjeta de Circulación</strong> están vinculadas permanentemente.
+        Una vez registradas, esta relación no puede modificarse para garantizar la integridad de los datos del sistema.
+        Los campos vinculados se muestran con el indicador <span class="badge bg-info">Vinculada</span>.
+    </p>
+</div>
+
+{% endblock %}

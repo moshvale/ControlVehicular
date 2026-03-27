@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-chart-bar"></i> Reportes y Estadísticas</h1>
+</div>
+
+<!-- Tarjetas de Resumen -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0" id="total-vehiculos">0</h4>
+                        <p class="mb-0">Vehículos</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-car fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0" id="total-gasolina">0</h4>
+                        <p class="mb-0">Litros/Mes</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-gas-pump fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0" id="total-servicios">$0</h4>
+                        <p class="mb-0">Gastos Servicios</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-tools fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0" id="impuestos-alertas">0</h4>
+                        <p class="mb-0">Alertas Impuestos</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Módulos de Reportes -->
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-gas-pump"></i> Consumo de Combustible</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Reporte detallado del consumo de combustible por vehículo.</p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-chart-line text-success"></i> Estadísticas por período</li>
+                    <li><i class="fas fa-car text-success"></i> Comparación entre vehículos</li>
+                    <li><i class="fas fa-download text-success"></i> Exportación a CSV</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('reportes.reporte_consumo_combustible') }}" class="btn btn-success w-100">
+                    <i class="fas fa-chart-bar"></i> Ver Reporte
+                </a>
+                <!-- En templates/reportes/dashboard.html -->
+                <a href="{{ url_for('reportes.reporte_tarjetas') }}" class="btn btn-primary btn-lg shadow-sm">
+                    <i class="fas fa-wallet"></i><br>
+                    Estado Financiero<br>(Tarjetas)
+                </a>
+                <!-- En templates/reportes/dashboard.html -->
+                <a href="{{ url_for('reportes.reporte_transferencias') }}" class="btn btn-info w-100 mb-3">
+                    <i class="fas fa-history"></i><br>
+                    Auditoría de<br>Transferencias
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0"><i class="fas fa-tools"></i> Mantenimientos</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Reporte de servicios y mantenimientos realizados.</p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-wrench text-warning"></i> Servicios por tipo</li>
+                    <li><i class="fas fa-dollar-sign text-warning"></i> Análisis de costos</li>
+                    <li><i class="fas fa-download text-warning"></i> Exportación a CSV</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('reportes.reporte_mantenimientos') }}" class="btn btn-warning w-100">
+                    <i class="fas fa-chart-pie"></i> Ver Reporte
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-file-invoice-dollar"></i> Gastos por Vehículo</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Análisis de gastos totales por vehículo.</p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-gas-pump text-info"></i> Combustible</li>
+                    <li><i class="fas fa-tools text-info"></i> Mantenimiento</li>
+                    <li><i class="fas fa-file-invoice text-info"></i> Impuestos</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('reportes.reporte_gastos_vehiculos') }}" class="btn btn-info w-100">
+                    <i class="fas fa-chart-line"></i> Ver Reporte
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Alertas de Impuestos</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Reporte de impuestos vencidos y próximos a vencer.</p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-times-circle text-danger"></i> Impuestos vencidos</li>
+                    <li><i class="fas fa-exclamation-triangle text-danger"></i> Próximos a vencer</li>
+                    <li><i class="fas fa-calendar text-danger"></i> Planificación futura</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('reportes.reporte_alertas_impuestos') }}" class="btn btn-danger w-100">
+                    <i class="fas fa-bell"></i> Ver Alertas
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="fas fa-download"></i> Exportación de Datos</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Exportar datos del sistema en formato CSV.</p>
+                <div class="btn-group w-100">
+                    <a href="{{ url_for('reportes.exportar_csv', tipo='consumo_combustible') }}" 
+                       class="btn btn-outline-success">
+                        <i class="fas fa-gas-pump"></i> Combustible
+                    </a>
+                    <a href="{{ url_for('reportes.exportar_csv', tipo='mantenimientos') }}" 
+                       class="btn btn-outline-warning">
+                        <i class="fas fa-tools"></i> Mantenimientos
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Cargar estadísticas generales
+    fetch('/api/reportes/estadisticas-generales')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('total-vehiculos').textContent = data.total_vehiculos;
+            document.getElementById('total-gasolina').textContent = data.total_gasolina_mes.toFixed(0);
+            document.getElementById('total-servicios').textContent = '$' + data.total_servicios_mes.toFixed(2);
+            document.getElementById('impuestos-alertas').textContent = data.impuestos_vencidos + data.impuestos_proximos;
+        })
+        .catch(error => {
+            console.error('Error cargando estadísticas:', error);
+        });
+});
+</script>
+{% endblock %}

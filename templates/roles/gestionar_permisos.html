@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-key"></i> Gestionar Permisos: {{ rol.nombre_rol }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('roles_permisos.gestionar_permisos', id=rol.id) }}">
+                    <div class="row">
+                        {% for modulo, permisos in permisos_por_modulo.items() %}
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-{% if modulo == 'vehiculos' %}car{% elif modulo == 'gasolina' %}gas-pump{% elif modulo == 'servicios' %}tools{% elif modulo == 'impuestos' %}file-invoice-dollar{% elif modulo == 'usuarios' %}users{% elif modulo == 'roles' %}user-shield{% else %}chart-bar{% endif %} me-2"></i>
+                                        {{ modulo|title }}
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    {% for permiso in permisos %}
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" 
+                                               name="permisos" value="{{ permiso.id }}" 
+                                               id="permiso{{ permiso.id }}"
+                                               {% if permiso.id in permisos_actuales %}checked{% endif %}>
+                                        <label class="form-check-label" for="permiso{{ permiso.id }}">
+                                            <strong>{{ permiso.accion|title }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ permiso.nombre_permiso }}</small>
+                                        </label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h5><i class="fas fa-lightbulb"></i> Tipos de Permisos</h5>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <strong>Crear:</strong> Agregar nuevos registros
+                                        </div>
+                                        <div class="col-md-4">
+                                            <strong>Leer:</strong> Ver y consultar información
+                                        </div>
+                                        <div class="col-md-4">
+                                            <strong>Actualizar:</strong> Modificar registros existentes
+                                        </div>
+                                        <div class="col-md-4">
+                                            <strong>Eliminar:</strong> Remover registros del sistema
+                                        </div>
+                                        <div class="col-md-4">
+                                            <strong>Administrar:</strong> Acceso completo al módulo
+                                        </div>
+                                        <div class="col-md-4">
+                                            <strong>Generar/Exportar:</strong> Crear reportes y exportar datos
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{{ url_for('roles_permisos.listar_roles') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Guardar Permisos
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

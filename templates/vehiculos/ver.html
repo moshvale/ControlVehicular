@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-car"></i> Detalles del Vehículo</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>Información General</h5>
+                        <hr>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Placa Nueva:</strong></div>
+                            <div class="col-md-8">{{ vehiculo.placa_nueva or 'No especificada' }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Placa Anterior:</strong></div>
+                            <div class="col-md-8">{{ vehiculo.placa_anterior or 'No especificada' }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Vehículo:</strong></div>
+                            <div class="col-md-8">{{ vehiculo.vehiculo }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Color:</strong></div>
+                            <div class="col-md-8">{{ vehiculo.color or 'No especificado' }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Tarjeta Circulación:</strong></div>
+                            <div class="col-md-8">{{ vehiculo.tarjeta_circulacion or 'No especificada' }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5>Información de Uso</h5>
+                        <hr>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Usuario Resguardo:</strong></div>
+                            <div class="col-md-8">{{ vehiculo.resguardo_usuario or 'No asignado' }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Área de Uso:</strong></div>
+                            <div class="col-md-8">{{ vehiculo.area_uso or 'No especificada' }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Tipo Asignación:</strong></div>
+                            <div class="col-md-8">{{ vehiculo.tipo_asignacion or 'No especificada' }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-md-4"><strong>Fecha Creación:</strong></div>
+                            <div class="col-md-8">{{ vehiculo.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if vehiculo.url_documento_soporte %}
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <h5>Documento Soporte</h5>
+                        <hr>
+                        <a href="{{ vehiculo.url_documento_soporte }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-external-link-alt"></i> Ver Documento
+                        </a>
+                        <small class="text-muted d-block mt-1">{{ vehiculo.url_documento_soporte }}</small>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Agregar después de la sección de documento soporte -->
+                {% if vehiculo.observaciones %}
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <h5>Observaciones</h5>
+                        <hr>
+                        <div class="card">
+                            <div class="card-body">
+                                <p class="mb-0">{{ vehiculo.observaciones }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Tarjetas de Gasolina Vinculadas -->
+                {% if tarjetas_vinculadas %}
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5>Tarjetas de Gasolina Vinculadas</h5>
+                        <hr>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for tarjeta in tarjetas_vinculadas %}
+                            <span class="badge bg-success">{{ tarjeta }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="form-text text-info mt-2">
+                            <i class="fas fa-info-circle"></i> Estas tarjetas están vinculadas permanentemente a este vehículo.
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Estadísticas Rápidas -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0"><i class="fas fa-chart-bar"></i> Estadísticas</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <h4>{{ vehiculo.gasolina_registros.count() }}</h4>
+                        <small class="text-muted">Registros Gasolina</small>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <h4>{{ vehiculo.servicios_registros.count() }}</h4>
+                        <small class="text-muted">Servicios</small>
+                    </div>
+                    <div class="col-6">
+                        <h4>{{ vehiculo.impuestos_registros.count() }}</h4>
+                        <small class="text-muted">Impuestos</small>
+                    </div>
+                    <div class="col-6">
+                        <h4>
+                            {% set tiene_gasolina = vehiculo.gasolina_registros.count() > 0 %}
+                            {% if tiene_gasolina %}
+                            <i class="fas fa-lock text-success" title="Vinculado"></i>
+                            {% else %}
+                            <i class="fas fa-unlock text-warning" title="No vinculado"></i>
+                            {% endif %}
+                        </h4>
+                        <small class="text-muted">Estado</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Acciones -->
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0"><i class="fas fa-cogs"></i> Acciones</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('vehiculos.listar_vehiculos') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i> Volver a Lista
+                    </a>
+                    
+                    {% if tiene_permiso('vehiculos.actualizar') %}
+                    <a href="{{ url_for('vehiculos.editar_vehiculo', id=vehiculo.id) }}" class="btn btn-warning btn-sm">
+                        <i class="fas fa-edit"></i> Editar Vehículo
+                    </a>
+                    {% endif %}
+                    
+                    {% if tiene_permiso('gasolina.crear') %}
+                    <a href="{{ url_for('gasolina.crear_registro') }}?vehiculo_id={{ vehiculo.id }}" class="btn btn-success btn-sm">
+                        <i class="fas fa-gas-pump"></i> Nuevo Registro Gasolina
+                    </a>
+                    {% endif %}
+                    
+                    {% if tiene_permiso('servicios.crear') %}
+                    <a href="{{ url_for('servicios.crear_servicio') }}?vehiculo_id={{ vehiculo.id }}" class="btn btn-info btn-sm">
+                        <i class="fas fa-tools"></i> Nuevo Servicio
+                    </a>
+                    {% endif %}
+                    
+                    {% if tiene_permiso('impuestos.crear') %}
+                    <a href="{{ url_for('impuestos.crear_impuesto') }}?vehiculo_id={{ vehiculo.id }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-file-invoice-dollar"></i> Nuevo Impuesto
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-list-check"></i> Permisos del Sistema</h1>
+    <a href="{{ url_for('roles_permisos.listar_roles') }}" class="btn btn-outline-primary">
+        <i class="fas fa-arrow-left"></i> Volver a Roles
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-cogs"></i> Todos los Permisos Disponibles</h4>
+            </div>
+            <div class="card-body">
+                {% for modulo, permisos in permisos_por_modulo.items() %}
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">
+                            <i class="fas fa-{% if modulo == 'vehiculos' %}car{% elif modulo == 'gasolina' %}gas-pump{% elif modulo == 'servicios' %}tools{% elif modulo == 'impuestos' %}file-invoice-dollar{% elif modulo == 'usuarios' %}users{% elif modulo == 'roles' %}user-shield{% else %}chart-bar{% endif %} me-2"></i>
+                            Módulo: {{ modulo|title }}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for permiso in permisos %}
+                            <div class="col-md-6 col-lg-4 mb-3">
+                                <div class="card border-success">
+                                    <div class="card-body">
+                                        <h6 class="card-title">
+                                            <i class="fas fa-{% if permiso.accion == 'crear' %}plus{% elif permiso.accion == 'leer' %}eye{% elif permiso.accion == 'actualizar' %}edit{% elif permiso.accion == 'eliminar' %}trash{% else %}cog{% endif %} text-{% if permiso.accion == 'crear' %}success{% elif permiso.accion == 'leer' %}info{% elif permiso.accion == 'actualizar' %}warning{% elif permiso.accion == 'eliminar' %}danger{% else %}primary{% endif %} me-2"></i>
+                                            {{ permiso.accion|title }}
+                                        </h6>
+                                        <p class="card-text mb-1">
+                                            <small class="text-muted">{{ permiso.nombre_permiso }}</small>
+                                        </p>
+                                        <p class="card-text">
+                                            <span class="badge bg-secondary">
+                                                {% for item in permisos_con_conteo %}
+                                                    {% if item.permiso.id == permiso.id %}
+                                                        {{ item.conteo_roles }} rol(es)
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-info mt-4">
+    <h5><i class="fas fa-info-circle"></i> Información sobre Permisos</h5>
+    <ul class="mb-0">
+        <li>Los permisos definen las acciones específicas que cada rol puede realizar en el sistema.</li>
+        <li>Cada permiso sigue el formato: <code>módulo.acción</code></li>
+        <li>Los permisos se asignan a los roles, y los usuarios heredan los permisos de sus roles.</li>
+        <li>El sistema automáticamente crea todos los permisos necesarios al iniciarse por primera vez.</li>
+    </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h4 class="mb-0"><i class="fas fa-edit"></i> Editar Impuesto</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('impuestos.editar_impuesto', id=impuesto.id) }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="vehiculo_id" class="form-label">Vehículo *</label>
+                            <select class="form-select" id="vehiculo_id" name="vehiculo_id" required>
+                                <option value="">Seleccionar vehículo...</option>
+                                {% for vehiculo in vehiculos %}
+                                <option value="{{ vehiculo.id }}" {% if impuesto.vehiculo_id == vehiculo.id %}selected{% endif %}>
+                                    {{ vehiculo.placa_nueva or vehiculo.placa_anterior }} - {{ vehiculo.vehiculo }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="fecha" class="form-label">Fecha de Vencimiento *</label>
+                            <input type="date" class="form-control" id="fecha" name="fecha" 
+                                   value="{{ impuesto.fecha.strftime('%Y-%m-%d') }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="tipo_impuesto" class="form-label">Tipo de Impuesto *</label>
+                        <select class="form-select" id="tipo_impuesto" name="tipo_impuesto" required>
+                            <option value="">Seleccionar tipo...</option>
+                            <option value="Tenencia" {% if impuesto.tipo_impuesto == 'Tenencia' %}selected{% endif %}>Tenencia</option>
+                            <option value="Refrendo" {% if impuesto.tipo_impuesto == 'Refrendo' %}selected{% endif %}>Refrendo</option>
+                            <option value="Verificación" {% if impuesto.tipo_impuesto == 'Verificación' %}selected{% endif %}>Verificación</option>
+                            <option value="Seguro" {% if impuesto.tipo_impuesto == 'Seguro' %}selected{% endif %}>Seguro</option>
+                            <option value="Multas" {% if impuesto.tipo_impuesto == 'Multas' %}selected{% endif %}>Multas</option>
+                            <option value="Otro" {% if impuesto.tipo_impuesto == 'Otro' %}selected{% endif %}>Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="url_documento_soporte" class="form-label">URL Documento Soporte</label>
+                        <input type="url" class="form-control" id="url_documento_soporte" name="url_documento_soporte"
+                               value="{{ impuesto.url_documento_soporte or '' }}"
+                               placeholder="https://drive.google.com/... o https://empresa.com/documentos/..."
+                               pattern="https?://.+" title="Ingrese una URL válida comenzando con http:// o https://">
+                        <div class="form-text text-muted">
+                            Opcional - URL del documento digital (comprobante de pago, factura, etc.)
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="cantidad_dispersada" class="form-label">Monto del Impuesto *</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" step="0.01" class="form-control" id="cantidad_dispersada" name="cantidad_dispersada"
+                                   value="{{ impuesto.cantidad_dispersada or '' }}" placeholder="0.00" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="observaciones" class="form-label">Observaciones</label>
+                        <textarea class="form-control" id="observaciones" name="observaciones" rows="3"
+                                  placeholder="Observaciones adicionales, número de póliza, referencia...">{{ impuesto.observaciones or '' }}</textarea>
+                    </div>
+                    
+                    {% set estado_impuesto = obtener_estado_impuesto(impuesto.fecha.strftime('%Y-%m-%d')) %}
+                    {% if estado_impuesto == 'vencido' %}
+                    <div class="alert alert-danger">
+                        <h6><i class="fas fa-exclamation-circle"></i> ¡IMPORTANTE!</h6>
+                        <p class="mb-0">
+                            Este impuesto está <strong>VENCIDO</strong>. Por favor actualice la fecha de vencimiento o realice el pago correspondiente.
+                        </p>
+                    </div>
+                    {% elif estado_impuesto == 'proximo_vencer' %}
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle"></i> Alerta</h6>
+                        <p class="mb-0">
+                            Este impuesto está <strong>PRÓXIMO A VENCER</strong>. Faltan {{ (impuesto.fecha - hoy).days }} días.
+                        </p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('impuestos.listar_impuestos') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save"></i> Actualizar Impuesto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
